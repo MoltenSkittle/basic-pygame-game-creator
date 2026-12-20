@@ -1,0 +1,51 @@
+{
+    "game_name": "Game Template 6",
+    "game_id": 6666666666,
+    "levels": {
+        "1": {
+            "normal": {
+                "roof": [0, 0, 1080, 50],
+                "wallleft": [0, 0, 50, 720],
+                "wallright": [1030, 0, 50, 720],
+                "platform1": [500, 200, 100, 100]
+            },
+            "bouncy": {
+            },
+            "moving": {
+                "platform1": [[50, 500, 50, 10], [2, 635, 935, "up", "vertical"]]
+            },
+            "moving_lava": {
+            },
+            "lava": {
+                "lava1": [440, 605, 10, 46]
+            },
+            "og": {
+                "platform1": [[50, 500, 50, 10], [2, 635, 935, "up", "vertical"]]
+            },
+            "player": [250, 75, 25, 25],
+            "og_player": [250, 75, 25, 25],
+            "coin_hitbox": [415, 100, 20, 20],
+            "coin_graphic": [425, 110],
+            "powerups": {
+                "powerup1": [[565, 70, 20, 20], "jumpboost"]
+            },
+            "enemies": {
+                "enemy1": [[640, 625, 25, 25], [640, 400, 460, 650], "right", "ambush", 0]
+            },
+            "og_enemies": {
+                "enemy1": [[640, 625, 25, 25], [640, 400, 460, 650], "right", "ambush", 0]
+            },
+
+            "scroller_platforms": { 
+                "scroller1": [[210, 380, 50, 10], [290, 620, 1, 0, 0, "LEFT"], "horizontal"]
+            },
+            "lava_scroller_platforms": {
+                "scroller2": [[580, 260, 50, 10], [260, 450, 1, 0, 30, "DOWN"], "vertical"]
+            },
+            "og_scroller_platforms": {
+                "scroller1": [[210, 380, 50, 10], [290, 620, 1, 0, 0, "LEFT"], "horizontal"],
+                "scroller2": [[580, 260, 50, 10], [260, 450, 1, 0, 30, "DOWN"], "vertical"]
+            }
+        }
+    }
+}
