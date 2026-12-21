@@ -414,8 +414,9 @@ active_skin = {
 
 pygame.init()
 
-p_main_font = pygame.font.SysFont('calibri', int(50.4)) # FOR GENERAL USE
-
+# FOR GENERAL USE
+p_main_font = pygame.font.SysFont('calibri', int(50.4))
+back_button_font = pygame.font.SysFont('calibri', 25)
 p_button_font = pygame.font.SysFont('calibri', 35)
 playagain_text = p_button_font.render("Play Again", True, colours["black"])
 quit_text = p_button_font.render("Quit", True, colours["black"])
@@ -455,6 +456,8 @@ show_create_error = False
 
 # Loaded Screen
 loaded_title_text = p_main_font.render("Successfully Loaded Game!", True, colours["black"])
+loaded_back_text = back_button_font.render("Back", True, colours["black"])
+loaded_back_button = pygame.Rect(30, 30, 170, 60)
 play_game_text = main_button_font.render("Play Game", True, colours["black"])
 play_game_button = pygame.Rect(216, 216, 648, 108)
 edit_game_text = main_button_font.render("Edit Game", True, colours["black"])
@@ -508,6 +511,8 @@ while running:
     if active_screen["loaded"]:
         screen.fill(colours["skyblue"]) # background
         screen.blit(loaded_title_text, (270, 100))
+        pygame.draw.rect(screen, colours["royal_blue"], loaded_back_button)
+        screen.blit(loaded_back_text, (40, 47))
         pygame.draw.rect(screen, colours["blue"], play_game_button)
         screen.blit(play_game_text, (420, 251))
         pygame.draw.rect(screen, colours["blue"], edit_game_button)
@@ -519,45 +524,47 @@ while running:
             if event.type == pygame.MOUSEBUTTONDOWN:
                 if event.button == 1:
                     mouse_x, mouse_y = pygame.mouse.get_pos()
+                    if mouse_x in range(loaded_back_button[0], loaded_back_button[0] + loaded_back_button[2]) and mouse_y in range(loaded_back_button[1], loaded_back_button[1] + loaded_back_button[3]):
+                        active_screen = change_screen("loaded", "main", active_screen)
                     if mouse_x in range(play_game_button[0], play_game_button[0] + play_game_button[2]) and mouse_y in range(play_game_button[1], play_game_button[1] + play_game_button[3]):
-                            active_screen = change_screen("loaded", "play", active_screen)
+                        active_screen = change_screen("loaded", "play", active_screen)
 
-                            # Gotta load some other dictionaries before actually loading the game
-                            active_level = {}
-                            for level in game_info["levels"]:
-                                active_level[level] = False
-                            active_level["1"] = True
-                            velocities = {"player": 0,}
-                            for enemy in game_info["levels"]["1"]["enemies"]:
-                                velocities[enemy] = 0
-                            start_time = time.time()
-                            elapsed_time = 0
-                            active_speed_boost = 0
-                            active_jump_boost = 0
-                            move_speed = 3.6
-                            jump_strength = 8.64
-                            bot_jump_strength = 8.64
-                            gravity = 0.72
- 
-                            for i in range(1, len(active_level) + 1):
-                                if active_level[str(i)]:
-                                    platforms = game_info["levels"][str(i)]["normal"]
-                                    bouncy_platforms = game_info["levels"][str(i)]["bouncy"]
-                                    moving_platforms = game_info["levels"][str(i)]["moving"]
-                                    og_platforms = game_info["levels"][str(i)]["og"].copy()
-                                    player = game_info["levels"][str(i)]["player"]
-                                    coin_hitbox = game_info["levels"][str(i)]["coin_hitbox"]
-                                    coin_graphic = game_info["levels"][str(i)]["coin_graphic"]
-                                    lava_platforms = game_info["levels"][str(i)]["lava"].copy()
-                                    moving_lava_platforms = game_info["levels"][str(i)]["moving_lava"]
-                                    powerups = game_info["levels"][str(i)]["powerups"]
-                                    enemies = game_info["levels"][str(i)]["enemies"]
-                                    og_enemies = game_info["levels"][str(i)]["og_enemies"]
-                                    scroller_platforms = game_info["levels"][str(i)]["scroller_platforms"]
-                                    lava_scroller_platforms = game_info["levels"][str(i)]["lava_scroller_platforms"]
-                                    og_scroller_platforms = game_info["levels"][str(i)]["og_scroller_platforms"]
+                        # Gotta load some other dictionaries before actually loading the game
+                        active_level = {}
+                        for level in game_info["levels"]:
+                            active_level[level] = False
+                        active_level["1"] = True
+                        velocities = {"player": 0,}
+                        for enemy in game_info["levels"]["1"]["enemies"]:
+                            velocities[enemy] = 0
+                        start_time = time.time()
+                        elapsed_time = 0
+                        active_speed_boost = 0
+                        active_jump_boost = 0
+                        move_speed = 3.6
+                        jump_strength = 8.64
+                        bot_jump_strength = 8.64
+                        gravity = 0.72
 
-                            blocked_left, blocked_right, velocities, active_level, game_info, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms = reset_level(active_level, game_info, og_platforms, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms, og_scroller_platforms)
+                        for i in range(1, len(active_level) + 1):
+                            if active_level[str(i)]:
+                                platforms = game_info["levels"][str(i)]["normal"]
+                                bouncy_platforms = game_info["levels"][str(i)]["bouncy"]
+                                moving_platforms = game_info["levels"][str(i)]["moving"]
+                                og_platforms = game_info["levels"][str(i)]["og"].copy()
+                                player = game_info["levels"][str(i)]["player"]
+                                coin_hitbox = game_info["levels"][str(i)]["coin_hitbox"]
+                                coin_graphic = game_info["levels"][str(i)]["coin_graphic"]
+                                lava_platforms = game_info["levels"][str(i)]["lava"].copy()
+                                moving_lava_platforms = game_info["levels"][str(i)]["moving_lava"]
+                                powerups = game_info["levels"][str(i)]["powerups"]
+                                enemies = game_info["levels"][str(i)]["enemies"]
+                                og_enemies = game_info["levels"][str(i)]["og_enemies"]
+                                scroller_platforms = game_info["levels"][str(i)]["scroller_platforms"]
+                                lava_scroller_platforms = game_info["levels"][str(i)]["lava_scroller_platforms"]
+                                og_scroller_platforms = game_info["levels"][str(i)]["og_scroller_platforms"]
+
+                        blocked_left, blocked_right, velocities, active_level, game_info, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms = reset_level(active_level, game_info, og_platforms, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms, og_scroller_platforms)
 
                     if mouse_x in range(edit_game_button[0], edit_game_button[0] + edit_game_button[2]) and mouse_y in range(edit_game_button[1], edit_game_button[1] + edit_game_button[3]):
                         show_edit_error = True
