@@ -8,15 +8,8 @@ import tkinter as tk
 from tkinter import filedialog
 
 """
-Pygame Engine?
-
-Now the sorting really matters.
-- Maybe I can use JSON files to load/export games.
-- Gotta set up the JSON file structure.
-    - Notes for translating JSON structure to Python:
-    - pygame.Rect() has to be applied to normal, bouncy, lava, player, og_player, coin_hitbox, coin_graphic
-    - [0] of moving, moving_lava, og, powerup, enemies, og_enemies, scroller platforms, lava scroller platforms, and og scroller platforms
 - Consider using pygame_gui
+- Consider adding converter to JSON
 - Maybe some of the sample screens can be the levels from my previous parkourpro coding project.
 """
 
@@ -135,6 +128,27 @@ def hz_scrolling_platforms(platform, min, max, speed, expressed_cooldown, consta
             platform.x += speed
     return platform, expressed_cooldown
 
+def reset_level(active_level, game_info, og_platforms, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms, og_scroller_platforms):
+    blocked_left = False
+    blocked_right = False
+    for velocity in velocities:
+        velocities[velocity] = 0
+    for i in range(1, len(active_level) + 1):
+        if active_level[str(i)]:
+            game_info["levels"][str(i)]["player"] = game_info["levels"][str(i)]["og_player"].copy()
+            game_info["levels"][str(i)]["enemies"] = copy.deepcopy(game_info["levels"][str(i)]["og_enemies"])
+    for platform in og_platforms:
+        if platform in moving_platforms:
+            moving_platforms[platform][0] = og_platforms[platform][0].copy()
+        elif platform in moving_lava_platforms:
+            moving_lava_platforms[platform][0] = og_platforms[platform][0].copy()
+    for platform in og_scroller_platforms:
+        if platform in scroller_platforms:
+            scroller_platforms[platform][0] = og_scroller_platforms[platform][0].copy()
+        elif platform in lava_scroller_platforms:
+            lava_scroller_platforms[platform][0] = og_scroller_platforms[platform][0].copy()
+    return blocked_left, blocked_right, velocities, active_level, game_info, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms
+
 
 def enemy_find_player(enemy, player, platforms, moving_platforms, lava_platforms, moving_lava_platforms, aggro_speed):
     if enemy.x < player.x:
@@ -189,6 +203,15 @@ def enemy_ambush_player(enemy, player, platforms, moving_platforms, lava_platfor
     return enemy, ambush_number
 
 
+
+def change_level(active_level):
+    for level in active_level:
+        if active_level[level]:
+            new_level = level + 1
+            active_level[level] = False
+    active_level[new_level] = True
+    return active_level
+
 # Navigation between different screens of the game creator
 def change_screen(current, new, active_screen):
     active_screen[current] = False
@@ -197,8 +220,28 @@ def change_screen(current, new, active_screen):
 
 active_screen = {
     "main": True,
-    "loaded_game": False,
+
+    # In game
+    
+    "death": False,
+    "pause": False,
+    "play": False,
+    "win": False,
 }
+
+
+def find_final_level(game_info):
+    final_level = 0
+    for i in range(1, len(game_info["levels"]) + 1):
+        if i > final_level:
+            final_level = i
+    return final_level
+
+def find_current_level(active_level):
+    for level in active_level:
+        if active_level[level]:
+            return str(level)
+
 
 def convert_to_game(data):
     game_info = {
@@ -351,12 +394,47 @@ colours = {
     "orange_brown": (153, 81, 0),
     "orange": (255, 130, 18),
     "lime_green": (95, 255, 0),
+    "light_yellow": (255, 243, 208),
+    "royal_blue": (42, 116, 255),
+    "grey": (150, 150, 150),
+    "white": (255, 255, 255),
 }
 active_skin = {
     "green": True,
 }
 
+
+
+
+
 pygame.init()
+
+p_main_font = pygame.font.SysFont('calibri', int(50.4)) # FOR GENERAL USE
+
+# Win Screen
+w_playagain_button = pygame.Rect(216, 468, 167.76, 72)
+w_nextlevel_button = pygame.Rect(696.24, 468, 167.76, 72)
+w_main_text = p_main_font.render("You Win!", True, colours["black"])
+w_button_font = pygame.font.SysFont('calibri', int(32.4))
+w_playagain_text = w_button_font.render("Play Again", True, colours["black"])
+w_nextlevel_text = w_button_font.render("Next Level", True, colours["black"])
+w_note_font = pygame.font.SysFont('calibri', int(18))
+w_lvl5_text = w_note_font.render("You beat the game!", True, colours["black"])
+
+# Death Screen
+death_screen = pygame.Rect(144, 144, 792, 432)
+d_playagain_button = pygame.Rect(216, 468, 550, 72)
+d_main_text = p_main_font.render("You Died!", True, colours["black"])
+d_button_font = pygame.font.SysFont('calibri', int(39.6))
+d_playagain_text = d_button_font.render("Play Again", True, colours["black"])
+
+# Pause Button
+pause_button = pygame.Rect(1036.8, 7.2, 36, 36)
+pause_button_shape1 = pygame.Rect(1047.6, 14.4, 3.6, 21.6)
+pause_button_shape2 = pygame.Rect(1058.4, 14.4, 3.6, 21.6)
+p_resume_text = w_button_font.render("Resume", True, colours["black"])
+p_main_text = p_main_font.render("Game Paused", True, colours["black"])
+p_restart_text = w_button_font.render("Restart", True, colours["black"])
 
 main_button_font = pygame.font.SysFont('calibri', int(43))
 
@@ -372,6 +450,9 @@ clock = pygame.time.Clock()
 game_surface = pygame.Surface((game_width, game_height))
 
 running = True
+blocked_left = False
+blocked_right = False
+
 while running:
     if active_screen["main"]:
         screen.fill(colours["cool_grey"]) # background
@@ -389,28 +470,20 @@ while running:
                         data = load_game_file()
                         if data is not None:
 
-                            # Data is the raw JSON file. This is required to convert from the JSOn file to something that's actually tangible.
+                            # Data is the raw JSON file. This is required to convert from the JSON file to something that's actually tangible.
                             game_info = convert_to_game(data)
-                            active_screen = change_screen("main", "loaded_game", active_screen)
+                            active_screen = change_screen("main", "play", active_screen)
 
                             # Gotta load some other dictionaries before actually loading the game
                             active_level = {}
                             for level in game_info["levels"]:
                                 active_level[level] = False
                             active_level["1"] = True
-
-                            velocities = {
-                                "player": 0,
-                            }
+                            velocities = {"player": 0,}
                             for enemy in game_info["levels"]["1"]["enemies"]:
                                 velocities[enemy] = 0
-
-                            grounded = {
-                                "player": 0,
-                            }
-                            for enemy in game_info["levels"]["1"]["enemies"]:
-                                grounded[enemy] = 0
-
+                            start_time = time.time()
+                            elapsed_time = 0
                             active_speed_boost = 0
                             active_jump_boost = 0
                             move_speed = 3.6
@@ -418,10 +491,8 @@ while running:
                             bot_jump_strength = 8.64
                             gravity = 0.72
 
-
                     if mouse_x in range(create_game_button[0], create_game_button[0] + create_game_button[2]) and mouse_y in range(create_game_button[1], create_game_button[1] + create_game_button[3]):
                         print('create game pressed!')
-
 
         # Handling exiting the game
             if event.type == pygame.QUIT:
@@ -431,13 +502,128 @@ while running:
                     pygame.quit()
                     sys.exit()
 
-    if active_screen["loaded_game"]:
-        # bruh I gotta build so much more for this.
-        # bois this is where the fully loaded game should come!
+    
+    if active_screen["death"]:
+        pygame.draw.rect(screen, colours["light_yellow"], death_screen)
+        screen.blit(d_main_text, (432, 198))
+        pygame.draw.rect(screen, colours["royal_blue"], d_playagain_button)
+        screen.blit(d_playagain_text, (270, 482.4))
+        active_speed_boost = 0
+        active_jump_boost = 0
+
+        for event in pygame.event.get():
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                if event.button == 1:  # Left click
+                    mouse_x, mouse_y = pygame.mouse.get_pos()
+                    if mouse_x in range(int(d_playagain_button[0]), int(d_playagain_button[0]) + int(d_playagain_button[2])) and mouse_y in range(int(d_playagain_button[1]), int(d_playagain_button[1]) + int(d_playagain_button[3])):
+                        active_screen = change_screen("death", "play", active_screen)
+                        blocked_left, blocked_right, velocities, active_level, game_info, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms = reset_level(active_level, game_info, og_platforms, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms, og_scroller_platforms)
+                        start_time = time.time()
+                        elapsed_time = 0
+            if event.type == pygame.QUIT:
+                running = False
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    pygame.quit()
+                    sys.exit()
+
+        
+    if active_screen["pause"]:
+        pygame.draw.rect(screen, colours["light_yellow"], death_screen)
+        screen.blit(p_main_text, (432, 198))
+        pygame.draw.rect(screen, colours["royal_blue"], w_playagain_button)
+        screen.blit(p_restart_text, (234, 486))
+        pygame.draw.rect(screen, colours["green"], w_nextlevel_button)
+        screen.blit(p_resume_text, (714.024, 486))
+
+        for event in pygame.event.get():
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                if event.button == 1:
+                    mouse_x, mouse_y = pygame.mouse.get_pos()
+                    if mouse_x in range(w_playagain_button[0], w_playagain_button[0] + w_playagain_button[2]) and mouse_y in range(w_playagain_button[1], w_playagain_button[1] + w_playagain_button[3]):
+                        active_screen = change_screen("pause", "play", active_screen)
+                        blocked_left, blocked_right, velocities, active_level, game_info, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms = reset_level(active_level, game_info, og_platforms, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms, og_scroller_platforms)
+                        start_time = time.time()
+                        elapsed_time = 0
+                        active_speed_boost = 0
+                        active_jump_boost = 0
+                    if mouse_x in range(w_nextlevel_button[0], w_nextlevel_button[0] + w_nextlevel_button[2]) and mouse_y in range(w_nextlevel_button[1], w_nextlevel_button[1] + w_nextlevel_button[3]):
+                        active_screen = change_screen("pause", "play", active_screen)
+                        start_time = time.time()
+            if event.type == pygame.QUIT:
+                running = False
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    pygame.quit()
+                    sys.exit()
+    
+    if active_screen["win"]:
+        time_font = pygame.font.SysFont('calibri', int(18))
+        time_text = time_font.render(f"Beaten in {elapsed_time:.2f} seconds", True, colours["black"])
+        for i in range(1, len(active_level) + 1):
+                pygame.draw.circle(screen, colours["navy_blue"], game_info["levels"][str(i)]["coin_graphic"], 7.2)
+        for colour in active_skin:
+            if active_skin[colour]:
+                pygame.draw.rect(screen, colours[colour], player)
+
+        # Using death screen features just for convenience. May change later.
+        pygame.draw.rect(screen, colours["light_yellow"], death_screen)
+        screen.blit(w_main_text, (432, 198))
+        screen.blit(time_text, (432, 270))
+        final_level = find_final_level(game_info)
+
+        current_level = find_current_level(active_level)
+
+        if final_level != int(current_level):
+            pygame.draw.rect(screen, colours["royal_blue"], w_playagain_button)
+            screen.blit(w_playagain_text, (234, 486))
+            pygame.draw.rect(screen, colours["green"], w_nextlevel_button)
+            screen.blit(w_nextlevel_text, (714.024, 486))
+        if final_level == int(current_level):
+            pygame.draw.rect(screen, colours["royal_blue"], d_playagain_button)
+            screen.blit(d_playagain_text, (270, 482.4))
+            screen.blit(w_lvl5_text, (446.4, 313.2))
+
+        for event in pygame.event.get():
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                if event.button == 1: # Left click
+                    mouse_x, mouse_y = pygame.mouse.get_pos()
+                    if mouse_x in range(int(w_playagain_button[0]), int(w_playagain_button[0] + w_playagain_button[2])) and mouse_y in range(int(w_playagain_button[1]), int(w_playagain_button[1] + w_playagain_button[3])) and final_level != int(current_level):
+                        active_screen = change_screen("win", "play", active_screen)
+                        blocked_left, blocked_right, velocities, active_level, game_info, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms = reset_level(active_level, game_info, og_platforms, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms, og_scroller_platforms)
+                        start_time = time.time()
+                        elapsed_time = 0
+                        active_speed_boost = 0
+                        active_jump_boost = 0
+                    if mouse_x in range(int(w_nextlevel_button[0]), int(w_nextlevel_button[0] + w_nextlevel_button[2])) and mouse_y in range(int(w_nextlevel_button[1]), int(w_nextlevel_button[1] + w_nextlevel_button[3])) and final_level != int(current_level):
+                        active_level = change_level(active_level)
+                        active_screen = change_screen("win", "play", active_screen)
+                        blocked_left, blocked_right, velocities, active_level, game_info, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms = reset_level(active_level, game_info, og_platforms, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms, og_scroller_platforms)
+                        start_time = time.time()
+                        elapsed_time = 0
+                        active_speed_boost = 0
+                        active_jump_boost = 0
+                    if mouse_x in range(int(d_playagain_button[0]), int(d_playagain_button[0] + d_playagain_button[2])) and mouse_y in range(int(d_playagain_button[1]), int(d_playagain_button[1] + d_playagain_button[3])) and final_level == int(current_level):
+                        active_screen = change_screen("win", "play", active_screen)
+                        blocked_left, blocked_right, velocities, active_level, game_info, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms = reset_level(active_level, game_info, og_platforms, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms, og_scroller_platforms)
+                        start_time = time.time()
+                        elapsed_time = 0
+                        active_speed_boost = 0
+                        active_jump_boost = 0
+                    
+            if event.type == pygame.QUIT:
+                running = False
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    pygame.quit()
+                    sys.exit()
+
+
+    if active_screen["play"]:
         screen.fill(colours["navy_blue"]) # default background
 
         for i in range(1, len(active_level) + 1):
-            if active_level[str(i)]: # bro WHAT
+            if active_level[str(i)]:
                 platforms = game_info["levels"][str(i)]["normal"]
                 bouncy_platforms = game_info["levels"][str(i)]["bouncy"]
                 moving_platforms = game_info["levels"][str(i)]["moving"]
@@ -454,9 +640,14 @@ while running:
                 lava_scroller_platforms = game_info["levels"][str(i)]["lava_scroller_platforms"]
                 og_scroller_platforms = game_info["levels"][str(i)]["og_scroller_platforms"]
 
-        player.y -= velocities["player"] # dawg wdym player is undefined
+        player.y -= velocities["player"]
         for enemy in enemies:
             enemies[enemy][0].y -= velocities[enemy]
+
+            
+        grounded = {"player": False}
+        for enemy in game_info["levels"]["1"]["enemies"]:
+            grounded[enemy] = False
 
         
         if active_speed_boost > 0:
@@ -471,7 +662,6 @@ while running:
         else:
             jump_strength = 8.64
 
-        
         for platform in platforms:
             player, velocities["player"], landed = check_vertical_landing(player, platforms[platform], velocities["player"])
             if landed:
@@ -593,7 +783,6 @@ while running:
             if player.colliderect(enemies[enemy][0]):
                 active_screen = change_screen("play", "death", active_screen)
 
-
         if not grounded["player"]:
             velocities["player"] -= gravity
         for enemy in enemies:
@@ -611,9 +800,8 @@ while running:
                     if grounded["player"]:
                         velocities["player"] += jump_strength
                         grounded["player"] = False
-            """
                 if event.key == pygame.K_r:
-                    blocked_left, blocked_right, velocities, active_level, levels_dict, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms = reset_level(active_level, levels_dict, og_platforms, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms, og_scroller_platforms)
+                    blocked_left, blocked_right, velocities, active_level, game_info, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms = reset_level(active_level, game_info, og_platforms, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms, og_scroller_platforms)
                     start_time = time.time()
                     elapsed_time = 0
                     active_speed_boost = 0
@@ -625,7 +813,6 @@ while running:
                         active_screen = change_screen("play", "pause", active_screen)
                         end_time = time.time()
                         elapsed_time += (end_time - start_time)
-            """
 
         
         # Get the state of all keys
@@ -649,10 +836,8 @@ while running:
 
         if player.colliderect(coin_hitbox):
             active_screen = change_screen("play", "win", active_screen)
-            """
             end_time = time.time()
             elapsed_time += end_time - start_time
-            """
         for lava in lava_platforms:
             if player.colliderect(lava_platforms[lava]):
                 active_screen = change_screen("play", "death", active_screen)
@@ -716,11 +901,9 @@ while running:
         for enemy in enemies:
             pygame.draw.rect(screen, colours["lava"], enemies[enemy][0])
 
-        """
         pygame.draw.rect(screen, colours["grey"], pause_button)
         pygame.draw.rect(screen, colours["white"], pause_button_shape1)
         pygame.draw.rect(screen, colours["white"], pause_button_shape2)
-        """
         
 
     clock.tick(60)
