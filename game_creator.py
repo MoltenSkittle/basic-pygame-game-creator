@@ -245,11 +245,13 @@ def find_current_level(active_level):
 
 def convert_to_game(data):
     game_info = {
+        "game_name": data["game_name"],
+        "game_id": data["game_id"],
+        "8fd415a027d03cf6828ef1c997dbda14972445a210545af64d2d142c6eaa2dad": True,
         "levels":
         {}
     }
 
-    pygame.display.set_caption(data["game_name"])
 
     for level in data["levels"]:
         game_info["levels"][level] = {
@@ -376,6 +378,11 @@ def load_game_file():
     if file_path:
         with open(file_path, "r") as file:
             data = json.load(file)
+
+    if "8fd415a027d03cf6828ef1c997dbda14972445a210545af64d2d142c6eaa2dad" in data:
+        pass
+    else:
+        data = "INVALID"
     return data
 
 game_width = 1080
@@ -450,9 +457,12 @@ load_game_text = main_button_font.render("Load Saved Game", True, colours["black
 load_game_button = pygame.Rect(216, 216, 648, 108)
 create_game_text = main_button_font.render("Create New Game", True, colours["black"])
 create_game_button = pygame.Rect(216, 378, 648, 108)
-create_no_exist_font = pygame.font.SysFont('calibri', 25)
-create_no_exist = create_no_exist_font.render("This function doesn't exist yet!", True, colours["maroon"])
+
+errors_font = pygame.font.SysFont('calibri', 25)
+create_no_exist = errors_font.render("This function doesn't exist yet!", True, colours["maroon"])
 show_create_error = False
+invalid_json_text = errors_font.render("Invalid JSON format.", True, colours["maroon"])
+show_json_error = False
 
 # Loaded Screen
 loaded_title_text = p_main_font.render("Successfully Loaded Game!", True, colours["black"])
@@ -462,7 +472,7 @@ play_game_text = main_button_font.render("Play Game", True, colours["black"])
 play_game_button = pygame.Rect(216, 216, 648, 108)
 edit_game_text = main_button_font.render("Edit Game", True, colours["black"])
 edit_game_button = pygame.Rect(216, 378, 648, 108)
-edit_no_exist = create_no_exist_font.render("This function doesn't exist yet!", True, colours["maroon"])
+edit_no_exist = errors_font.render("This function doesn't exist yet!", True, colours["maroon"])
 show_edit_error = False
 
 screen = pygame.display.set_mode((game_width, game_height))
@@ -484,6 +494,8 @@ while running:
         screen.blit(create_game_text, (370, 405))
         if show_create_error:
             screen.blit(create_no_exist, (create_game_button[0], create_game_button[1] + create_game_button[3] + 35))
+        if show_json_error:
+            screen.blit(invalid_json_text, (load_game_button[0], load_game_button[1] + load_game_button[3] + 20))
 
         for event in pygame.event.get():
             if event.type == pygame.MOUSEBUTTONDOWN:
@@ -492,10 +504,14 @@ while running:
                     if mouse_x in range(load_game_button[0], load_game_button[0] + load_game_button[2]) and mouse_y in range(load_game_button[1], load_game_button[1] + load_game_button[3]):
                         data = load_game_file()
                         if data is not None:
-                            active_screen = change_screen("main", "loaded", active_screen)
-                            
-                            # Data is the raw JSON file. This is required to convert from the JSON file to something that's actually tangible.
-                            game_info = convert_to_game(data)
+                            if data == "INVALID":
+                                show_json_error = True
+                            else:
+                                show_json_error = False
+                                active_screen = change_screen("main", "loaded", active_screen)
+                                
+                                # Data is the raw JSON file. This is required to convert from the JSON file to something that's actually tangible.
+                                game_info = convert_to_game(data)
 
                     if mouse_x in range(create_game_button[0], create_game_button[0] + create_game_button[2]) and mouse_y in range(create_game_button[1], create_game_button[1] + create_game_button[3]):
                         show_create_error = True
@@ -526,7 +542,13 @@ while running:
                     mouse_x, mouse_y = pygame.mouse.get_pos()
                     if mouse_x in range(loaded_back_button[0], loaded_back_button[0] + loaded_back_button[2]) and mouse_y in range(loaded_back_button[1], loaded_back_button[1] + loaded_back_button[3]):
                         active_screen = change_screen("loaded", "main", active_screen)
+                        show_edit_error = False
+                        show_create_error = False
+                        show_json_error = False
                     if mouse_x in range(play_game_button[0], play_game_button[0] + play_game_button[2]) and mouse_y in range(play_game_button[1], play_game_button[1] + play_game_button[3]):
+                        show_edit_error = False
+                        show_create_error = False
+                        show_json_error = False
                         active_screen = change_screen("loaded", "play", active_screen)
 
                         # Gotta load some other dictionaries before actually loading the game
