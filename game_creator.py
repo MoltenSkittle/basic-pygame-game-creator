@@ -1,12 +1,24 @@
 import copy
 import json
 import pygame
+import pygame_gui
 import random
 import sys
 import time
 import tkinter as tk
 from tkinter import filedialog
 
+"""
+- Consider using pygame_gui
+- Consider adding converter to JSON
+- Maybe some of the sample screens can be the levels from my previous parkourpro coding project.
+
+I can make a converter and everything but I really want to work on the editor window first.
+Maybe enable it
+Then create  window where it kind of simulates it in a smaller window. (gonna be annoying with scale)
+Create proportions for tools and simulation screen
+Maybe try something with pygame gui and see if it actually works?
+"""
 
 ### GAME ENGINE FUNCTIONS
 def check_vertical_landing(player, platform, velocity): # hitting roof / touching floor
@@ -219,6 +231,9 @@ active_screen = {
     # Loaded game
     "loaded": False,
 
+    # Create game
+    "create": False,
+
     # Editing game
     "edit": False,
 
@@ -356,6 +371,9 @@ def convert_to_game(data):
 
     return game_info
 
+def convert_to_json(game_info):
+    print('will be added soon!')
+
 # Loads game files
 def load_game_file():
     data = None
@@ -379,11 +397,15 @@ def load_game_file():
         with open(file_path, "r") as file:
             data = json.load(file)
 
-    if "8fd415a027d03cf6828ef1c997dbda14972445a210545af64d2d142c6eaa2dad" in data:
-        pass
-    else:
+    if "8fd415a027d03cf6828ef1c997dbda14972445a210545af64d2d142c6eaa2dad" not in data:
         data = "INVALID"
     return data
+
+def create_game_id():
+    game_id = 0
+    for i in range(11):
+        game_id += random.randint(0, 10) * (10 ** i)
+    return game_id
 
 game_width = 1080
 game_height = 720
@@ -421,6 +443,13 @@ active_skin = {
 
 pygame.init()
 
+screen = pygame.display.set_mode((game_width, game_height))
+pygame.display.set_caption("Pygame Game Creator")
+clock = pygame.time.Clock()
+game_surface = pygame.Surface((game_width, game_height))
+
+## Play Screen Umbrella STARTS
+
 # FOR GENERAL USE
 p_main_font = pygame.font.SysFont('calibri', int(50.4))
 back_button_font = pygame.font.SysFont('calibri', 25)
@@ -450,6 +479,9 @@ pause_button = pygame.Rect(1036.8, 7.2, 36, 36)
 pause_button_shape1 = pygame.Rect(1047.6, 14.4, 3.6, 21.6)
 pause_button_shape2 = pygame.Rect(1058.4, 14.4, 3.6, 21.6)
 
+## Play Screen Umbrella ENDS
+
+
 # Main Screen
 main_button_font = pygame.font.SysFont('calibri', int(43))
 main_title_text = p_main_font.render("Pygame Level Editor", True, colours["black"])
@@ -459,26 +491,67 @@ create_game_text = main_button_font.render("Create New Game", True, colours["bla
 create_game_button = pygame.Rect(216, 378, 648, 108)
 
 errors_font = pygame.font.SysFont('calibri', 25)
-create_no_exist = errors_font.render("This function doesn't exist yet!", True, colours["maroon"])
-show_create_error = False
 invalid_json_text = errors_font.render("Invalid JSON format.", True, colours["maroon"])
 show_json_error = False
 
+
+# Create Screen
+create_title_text = p_main_font.render("Create New Game", True, colours["black"])
+create_label_font = pygame.font.SysFont('calibri', 28)
+create_gamename_label = create_label_font.render("Enter game name:", True, colours["black"])
+manager = pygame_gui.UIManager((1080, 720))
+
+
+gui_create_button = pygame_gui.elements.UIButton( # this kinda looks like tkinter imo
+    # Bro WHYS THE TEXT SO SMALL
+    relative_rect=pygame.Rect(390, 550, 300, 100),
+    text="Create Game",
+    manager=manager
+)
+
+game_name_input = pygame_gui.elements.UITextEntryLine(
+    relative_rect=pygame.Rect(480, 250, 250, 50),
+    manager=manager
+)
+
+
+show_emptygamename_error = False
+empty_gamename_text = errors_font.render("Game name cannot be empty.", True, colours["maroon"])
+
+"""
+label = pygame_gui.elements.UILabel(
+    relative_rect=pygame.Rect(300, 150, 200, 40),
+    text="Enter your name:",
+    manager=manager
+)
+"""
+
+""" MIGHT BE USED FOR COLOURS BUT THAT'S IT
+slider = pygame_gui.elements.UIHorizontalSlider(
+    relative_rect=pygame.Rect(300, 300, 200, 30),
+    start_value=50,
+    value_range=(0, 100),
+    manager=manager
+)
+"""
+
+# Edit Screen
+# this genuinely might be the hardest part.
+# Alr guys how do I want to actually deal with this??
+# preview screen will be hard to make but genuinely helpful. I have the basic game file ready, though.
+# maybe try making the widgets to customize the platforms first beforehand.
+
+
 # Loaded Screen
 loaded_title_text = p_main_font.render("Successfully Loaded Game!", True, colours["black"])
-loaded_back_text = back_button_font.render("Back", True, colours["black"])
-loaded_back_button = pygame.Rect(30, 30, 170, 60)
+back_text = back_button_font.render("Back", True, colours["black"])
+back_button = pygame.Rect(30, 30, 170, 60)
 play_game_text = main_button_font.render("Play Game", True, colours["black"])
 play_game_button = pygame.Rect(216, 216, 648, 108)
 edit_game_text = main_button_font.render("Edit Game", True, colours["black"])
 edit_game_button = pygame.Rect(216, 378, 648, 108)
-edit_no_exist = errors_font.render("This function doesn't exist yet!", True, colours["maroon"])
-show_edit_error = False
 
-screen = pygame.display.set_mode((game_width, game_height))
-pygame.display.set_caption("Pygame Game Creator")
-clock = pygame.time.Clock()
-game_surface = pygame.Surface((game_width, game_height))
+
 
 running = True
 blocked_left = False
@@ -492,8 +565,6 @@ while running:
         screen.blit(load_game_text, (370, 251))
         pygame.draw.rect(screen, colours["blue"], create_game_button)
         screen.blit(create_game_text, (370, 405))
-        if show_create_error:
-            screen.blit(create_no_exist, (create_game_button[0], create_game_button[1] + create_game_button[3] + 35))
         if show_json_error:
             screen.blit(invalid_json_text, (load_game_button[0], load_game_button[1] + load_game_button[3] + 20))
 
@@ -514,7 +585,7 @@ while running:
                                 game_info = convert_to_game(data)
 
                     if mouse_x in range(create_game_button[0], create_game_button[0] + create_game_button[2]) and mouse_y in range(create_game_button[1], create_game_button[1] + create_game_button[3]):
-                        show_create_error = True
+                        active_screen = change_screen("main", "create", active_screen)
 
         # Handling exiting the game
             if event.type == pygame.QUIT:
@@ -524,31 +595,133 @@ while running:
                     pygame.quit()
                     sys.exit()
 
+    if active_screen["create"]:
+        screen.fill(colours["skyblue"]) # background
+        screen.blit(create_title_text, (325, 100))
+        screen.blit(create_gamename_label, (250, 260))
+        pygame.draw.rect(screen, colours["royal_blue"], back_button)
+        screen.blit(back_text, (40, 47))
+
+        if show_emptygamename_error:
+            screen.blit(empty_gamename_text, (game_name_input[0], game_name_input[1] + game_name_input[3] + 20))
+
+        time_delta = clock.tick(60) / 1000.0
+
+        
+        manager.update(time_delta)
+        manager.draw_ui(screen)
+
+        
+        for event in pygame.event.get():
+
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                if event.button == 1:
+                    mouse_x, mouse_y = pygame.mouse.get_pos()
+                    if mouse_x in range(back_button[0], back_button[0] + back_button[2]) and mouse_y in range(back_button[1], back_button[1] + back_button[3]):
+                        active_screen = change_screen("create", "main", active_screen)
+                        show_json_error = False
+                        show_emptygamename_error = False
+
+            # Handle GUI events
+            manager.process_events(event)
+
+
+            # Update GUI
+            manager.update(time_delta)
+
+            # Draw GUI
+            manager.draw_ui(screen)
+
+            
+            # Detect button clicks
+            if event.type == pygame_gui.UI_BUTTON_PRESSED:
+                if event.ui_element == gui_create_button:
+                    game_name = game_name_input.get_text()
+                    if game_name.strip() == "":
+                        print('error message here')
+                        show_emptygamename_error = True
+                    else:
+
+                        # Set up new dictionary to prepare
+                        game_id = create_game_id()
+                        new_game_info = {
+                            "game_name": game_name,
+                            "game_id": game_id,
+                            "8fd415a027d03cf6828ef1c997dbda14972445a210545af64d2d142c6eaa2dad": True,
+                            "levels": {
+                                "1": {
+                                    "normal": {},
+                                    "bouncy": {},
+                                    "moving": {},
+                                    "moving_lava": {},
+                                    "lava": {},
+                                    "og": {},
+                                    "player": [],
+                                    "og_player": [],
+                                    "coin_hitbox": [],
+                                    "coin_graphic": [],
+                                    "powerups": {},
+                                    "enemies": {},
+                                    "og_enemies": {},
+                                    "scroller_platforms": {},
+                                    "lava_scroller_platforms": {},
+                                    "og_scroller_platforms": {}
+                                    }
+                                }
+                            }
+                        
+                        active_screen = change_screen("create", "edit", active_screen)
+                        show_emptygamename_error = False
+                        print(game_id)
+
+            # Handling exiting the game
+            if event.type == pygame.QUIT:
+                running = False
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    pygame.quit()
+                    sys.exit()
+
+
+
+
+    if active_screen["edit"]:
+        screen.fill(colours["skyblue"]) # background
+        # alr now time for the hard part (which i WILL start after setting up the edit game button)
+
+        
+        for event in pygame.event.get():
+        # Handling exiting the game
+            if event.type == pygame.QUIT:
+                running = False
+            if event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    pygame.quit()
+                    sys.exit()
+
+
     if active_screen["loaded"]:
         screen.fill(colours["skyblue"]) # background
         screen.blit(loaded_title_text, (270, 100))
-        pygame.draw.rect(screen, colours["royal_blue"], loaded_back_button)
-        screen.blit(loaded_back_text, (40, 47))
+        pygame.draw.rect(screen, colours["royal_blue"], back_button)
+        screen.blit(back_text, (40, 47))
         pygame.draw.rect(screen, colours["blue"], play_game_button)
         screen.blit(play_game_text, (420, 251))
         pygame.draw.rect(screen, colours["blue"], edit_game_button)
         screen.blit(edit_game_text, (420, 405))
-        if show_edit_error:
-            screen.blit(edit_no_exist, (edit_game_button[0], edit_game_button[1] + edit_game_button[3] + 35))
 
         for event in pygame.event.get():
             if event.type == pygame.MOUSEBUTTONDOWN:
                 if event.button == 1:
                     mouse_x, mouse_y = pygame.mouse.get_pos()
-                    if mouse_x in range(loaded_back_button[0], loaded_back_button[0] + loaded_back_button[2]) and mouse_y in range(loaded_back_button[1], loaded_back_button[1] + loaded_back_button[3]):
+                    if mouse_x in range(back_button[0], back_button[0] + back_button[2]) and mouse_y in range(back_button[1], back_button[1] + back_button[3]):
                         active_screen = change_screen("loaded", "main", active_screen)
                         show_edit_error = False
-                        show_create_error = False
                         show_json_error = False
+                        show_emptygamename_error = False
                     if mouse_x in range(play_game_button[0], play_game_button[0] + play_game_button[2]) and mouse_y in range(play_game_button[1], play_game_button[1] + play_game_button[3]):
-                        show_edit_error = False
-                        show_create_error = False
                         show_json_error = False
+                        show_emptygamename_error = False
                         active_screen = change_screen("loaded", "play", active_screen)
 
                         # Gotta load some other dictionaries before actually loading the game
@@ -589,7 +762,8 @@ while running:
                         blocked_left, blocked_right, velocities, active_level, game_info, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms = reset_level(active_level, game_info, og_platforms, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms, og_scroller_platforms)
 
                     if mouse_x in range(edit_game_button[0], edit_game_button[0] + edit_game_button[2]) and mouse_y in range(edit_game_button[1], edit_game_button[1] + edit_game_button[3]):
-                        show_edit_error = True
+                        new_game_info = copy.deepcopy(game_info)
+                        active_screen = change_screen("loaded", "edit", active_screen)
         
         # Handling exiting the game
             if event.type == pygame.QUIT:
