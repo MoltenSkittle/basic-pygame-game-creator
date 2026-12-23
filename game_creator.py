@@ -18,6 +18,9 @@ Maybe enable it
 Then create  window where it kind of simulates it in a smaller window. (gonna be annoying with scale)
 Create proportions for tools and simulation screen
 Maybe try something with pygame gui and see if it actually works?
+
+For future additions/plans:
+- Adding colour to invidivual platforms will only be possible if I add another parameter to normal platforms.
 """
 
 ### GAME ENGINE FUNCTIONS
@@ -428,10 +431,11 @@ colours = {
     "navy_blue": (0, 15, 135),
     "purple": (118, 0, 255),
     "magenta": (240, 0, 255),
-
+# add a new colour
     
     
     "black": (0, 0, 0),
+    "dark_navy": (7, 0, 77),
     "grey": (150, 150, 150),
     "cool_grey": (224, 224, 224),
     "white": (255, 255, 255),
@@ -499,19 +503,19 @@ show_json_error = False
 create_title_text = p_main_font.render("Create New Game", True, colours["black"])
 create_label_font = pygame.font.SysFont('calibri', 28)
 create_gamename_label = create_label_font.render("Enter game name:", True, colours["black"])
-manager = pygame_gui.UIManager((1080, 720))
+manager_create = pygame_gui.UIManager((1080, 720))
 
 
-gui_create_button = pygame_gui.elements.UIButton( # this kinda looks like tkinter imo
+gui_create_button = pygame_gui.elements.UIButton(
     # Bro WHYS THE TEXT SO SMALL
     relative_rect=pygame.Rect(390, 550, 300, 100),
     text="Create Game",
-    manager=manager
+    manager=manager_create
 )
 
 game_name_input = pygame_gui.elements.UITextEntryLine(
     relative_rect=pygame.Rect(480, 250, 250, 50),
-    manager=manager
+    manager=manager_create
 )
 
 
@@ -536,10 +540,209 @@ slider = pygame_gui.elements.UIHorizontalSlider(
 """
 
 # Edit Screen
-# this genuinely might be the hardest part.
-# Alr guys how do I want to actually deal with this??
 # preview screen will be hard to make but genuinely helpful. I have the basic game file ready, though.
 # maybe try making the widgets to customize the platforms first beforehand.
+# Maybe have a bar to the side?
+    # this could defin work but how do I implement it?
+# alr time to SPAM gui.
+# probably reset the CREATE screen after like clicking on it
+
+
+manager_edit = pygame_gui.UIManager((1080, 720))
+
+platforms_panel = pygame.Rect(0, 100, 200, 620)
+show_platformspanel = False
+
+edit_back_button = pygame_gui.elements.UIButton(
+    relative_rect=pygame.Rect(0, 0, 125, 50),
+    text="Back",
+    manager=manager_edit
+)
+add_platform_button = pygame_gui.elements.UIButton(
+    relative_rect=pygame.Rect(135, 0, 125, 50),
+    text="Add Platform",
+    manager=manager_edit,
+)
+exit_platforms_button = pygame_gui.elements.UIButton(
+    relative_rect=pygame.Rect(200, 100, 30, 30),
+    text="x",
+    manager=manager_edit,
+    visible=False,
+)
+edit_player_button = pygame_gui.elements.UIButton(
+    relative_rect=pygame.Rect(270, 0, 125, 50),
+    text="Edit Player",
+    manager=manager_edit,
+)
+edit_coin_button = pygame_gui.elements.UIButton(
+    relative_rect=pygame.Rect(405, 0, 125, 50),
+    text="Edit Coin",
+    manager=manager_edit,
+)
+
+# set_text_scale(scale: float, sub_chunk: TextLineChunkFTFont | None = None) this could be used?
+
+platforms_section = pygame_gui.elements.UILabel(
+    relative_rect=pygame.Rect(25, 100, 150, 25),
+    text="Platforms",
+    manager=manager_edit,
+    visible=False,
+)
+stationary_platform_button = pygame_gui.elements.UIButton(
+    relative_rect=pygame.Rect(0, 125, 100, 50),
+    text="Stationary",
+    manager=manager_edit,
+    visible=False,
+)
+bouncy_platform_button = pygame_gui.elements.UIButton(
+    relative_rect=pygame.Rect(100, 125, 100, 50),
+    text="Bouncy",
+    manager=manager_edit,
+    visible=False,
+)
+moving_platform_button = pygame_gui.elements.UIButton(
+    relative_rect=pygame.Rect(0, 175, 100, 50),
+    text="Moving",
+    manager=manager_edit,
+    visible=False,
+)
+scrolling_platform_button = pygame_gui.elements.UIButton(
+    relative_rect=pygame.Rect(100, 175, 100, 50),
+    text="Scrolling",
+    manager=manager_edit,
+    visible=False,
+) # might need a better name for scrolling btw
+
+
+lava_section = pygame_gui.elements.UILabel(
+    relative_rect=pygame.Rect(25, 250, 150, 25),
+    text="Lava",
+    manager=manager_edit,
+    visible=False,
+)
+stationary_lava_button = pygame_gui.elements.UIButton(
+    relative_rect=pygame.Rect(0, 275, 100, 50),
+    text="Stationary",
+    manager=manager_edit,
+    visible=False,
+)
+moving_lava_button = pygame_gui.elements.UIButton(
+    relative_rect=pygame.Rect(100, 275, 100, 50),
+    text="Moving",
+    manager=manager_edit,
+    visible=False,
+)
+scrolling_lava_button = pygame_gui.elements.UIButton(
+    relative_rect=pygame.Rect(0, 325, 100, 50),
+    text="Scrolling",
+    manager=manager_edit,
+    visible=False,
+)
+
+
+powerups_section = pygame_gui.elements.UILabel(
+    relative_rect=pygame.Rect(25, 400, 150, 25),
+    text="Powerups",
+    manager=manager_edit,
+    visible=False,
+)
+jumpboost_button = pygame_gui.elements.UIButton(
+    relative_rect=pygame.Rect(0, 425, 100, 50),
+    text="Jump Boost",
+    manager=manager_edit,
+    visible=False,
+)
+speedboost_button = pygame_gui.elements.UIButton(
+    relative_rect=pygame.Rect(100, 425, 100, 50),
+    text="Speed Boost",
+    manager=manager_edit,
+    visible=False,
+)
+
+
+enemies_section = pygame_gui.elements.UILabel(
+    relative_rect=pygame.Rect(25, 500, 150, 25),
+    text="Enemies",
+    manager=manager_edit,
+    visible=False,
+)
+normal_enemy_button = pygame_gui.elements.UIButton(
+    relative_rect=pygame.Rect(0, 525, 100, 50),
+    text="Normal",
+    manager=manager_edit,
+    visible=False,
+)
+jumping_enemy_button = pygame_gui.elements.UIButton(
+    relative_rect=pygame.Rect(100, 525, 100, 50),
+    text="Jumping",
+    manager=manager_edit,
+    visible=False,
+)
+ambush_enemy_button = pygame_gui.elements.UIButton(
+    relative_rect=pygame.Rect(0, 575, 100, 50),
+    text="Ambush",
+    manager=manager_edit,
+    visible=False,
+)
+bosst1_enemy_button = pygame_gui.elements.UIButton(
+    relative_rect=pygame.Rect(100, 575, 100, 50),
+    text="Boss (Tier 1)",
+    manager=manager_edit,
+    visible=False,
+)
+bosst2_enemy_button = pygame_gui.elements.UIButton(
+    relative_rect=pygame.Rect(0, 625, 100, 50),
+    text="Boss (Tier 2)",
+    manager=manager_edit,
+    visible=False,
+)
+
+editing_panel = pygame.Rect(200, 200, 200, 100)
+show_editpanel = False
+
+# gna need like 4 of these broo
+# im js realizing that im eventually gonna have to add more ids and names to platforms as a parameter bruhhhhh
+# rn to skip that I gotta like... idk prevent ppl from naming the same thing twice?
+# im gonna have to link up everything toooo
+
+
+# gotta create fields for each of these
+stationary_editor = pygame_gui.elements.UILabel(
+    relative_rect=pygame.Rect(200, 200, 200, 100),
+    text="Editing [stationary]",
+    manager=manager_edit,
+    visible=False,
+)
+
+
+
+enemies_editor = pygame_gui.elements.UILabel(
+    relative_rect=pygame.Rect(200, 200, 200, 100),
+    text="Editing [enemy]",
+    manager=manager_edit,
+    visible=False,
+)
+moving_editor = pygame_gui.elements.UILabel(
+    relative_rect=pygame.Rect(200, 200, 200, 100),
+    text="Editing [moving]",
+    manager=manager_edit,
+    visible=False,
+)
+scrolling_editor = pygame_gui.elements.UILabel(
+    relative_rect=pygame.Rect(200, 200, 200, 100),
+    text="Editing [scrolling]",
+    manager=manager_edit,
+    visible=False,
+)
+
+"""
+A few types of edit boxes:
+- Stationary (normal, lava, bouncy, maybe powerups, maybe coin, maybe player)
+- Enemies (will have to look into parameters to see if they're all the same)
+- Moving (normal, lava)
+- Scrolling (normal, lava)
+"""
+
 
 
 # Loaded Screen
@@ -606,10 +809,8 @@ while running:
             screen.blit(empty_gamename_text, (game_name_input[0], game_name_input[1] + game_name_input[3] + 20))
 
         time_delta = clock.tick(60) / 1000.0
-
-        
-        manager.update(time_delta)
-        manager.draw_ui(screen)
+        manager_create.update(time_delta)
+        manager_create.draw_ui(screen)
 
         
         for event in pygame.event.get():
@@ -623,14 +824,11 @@ while running:
                         show_emptygamename_error = False
 
             # Handle GUI events
-            manager.process_events(event)
-
-
+            manager_create.process_events(event)
             # Update GUI
-            manager.update(time_delta)
-
+            manager_create.update(time_delta)
             # Draw GUI
-            manager.draw_ui(screen)
+            manager_create.draw_ui(screen)
 
             
             # Detect button clicks
@@ -638,10 +836,8 @@ while running:
                 if event.ui_element == gui_create_button:
                     game_name = game_name_input.get_text()
                     if game_name.strip() == "":
-                        print('error message here')
                         show_emptygamename_error = True
                     else:
-
                         # Set up new dictionary to prepare
                         game_id = create_game_id()
                         new_game_info = {
@@ -672,7 +868,6 @@ while running:
                         
                         active_screen = change_screen("create", "edit", active_screen)
                         show_emptygamename_error = False
-                        print(game_id)
 
             # Handling exiting the game
             if event.type == pygame.QUIT:
@@ -687,10 +882,87 @@ while running:
 
     if active_screen["edit"]:
         screen.fill(colours["skyblue"]) # background
-        # alr now time for the hard part (which i WILL start after setting up the edit game button)
+
+        if show_platformspanel:
+            pygame.draw.rect(screen, colours["dark_navy"], platforms_panel) # it works. might have to change the colour though.
+
+        time_delta = clock.tick(60) / 1000.0
+        manager_edit.update(time_delta)
+        manager_edit.draw_ui(screen)
 
         
         for event in pygame.event.get():
+
+            # Handle GUI events
+            manager_edit.process_events(event)
+
+
+            # Update GUI
+            manager_edit.update(time_delta)
+
+            # Draw GUI
+            manager_edit.draw_ui(screen)
+
+            
+            # Detect button clicks
+            if event.type == pygame_gui.UI_BUTTON_PRESSED:
+                if event.ui_element == edit_back_button:
+                    active_screen = change_screen("edit", "main", active_screen)
+                    show_json_error = False
+                    show_emptygamename_error = False
+                if event.ui_element == add_platform_button:
+                    show_platformspanel = True
+
+                    platforms_section.show()
+                    stationary_platform_button.show()
+                    bouncy_platform_button.show()
+                    moving_platform_button.show()
+                    scrolling_platform_button.show()
+
+                    lava_section.show()
+                    stationary_lava_button.show()
+                    moving_lava_button.show()
+                    scrolling_lava_button.show()
+
+                    powerups_section.show()
+                    speedboost_button.show()
+                    jumpboost_button.show()
+
+                    enemies_section.show()
+                    normal_enemy_button.show()
+                    jumping_enemy_button.show()
+                    ambush_enemy_button.show()
+                    bosst1_enemy_button.show()
+                    bosst2_enemy_button.show()
+
+                    exit_platforms_button.show()
+                if event.ui_element == exit_platforms_button:
+                    show_platformspanel = False
+                    
+                    platforms_section.hide()
+                    stationary_platform_button.hide()
+                    bouncy_platform_button.hide()
+                    moving_platform_button.hide()
+                    scrolling_platform_button.hide()
+
+                    lava_section.hide()
+                    stationary_lava_button.hide()
+                    moving_lava_button.hide()
+                    scrolling_lava_button.hide()
+
+                    powerups_section.hide()
+                    speedboost_button.hide()
+                    jumpboost_button.hide()
+
+                    enemies_section.hide()
+                    normal_enemy_button.hide()
+                    jumping_enemy_button.hide()
+                    ambush_enemy_button.hide()
+                    bosst1_enemy_button.hide()
+                    bosst2_enemy_button.hide()
+
+                    exit_platforms_button.hide()
+
         # Handling exiting the game
             if event.type == pygame.QUIT:
                 running = False
