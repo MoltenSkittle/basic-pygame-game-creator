@@ -21,6 +21,9 @@ Maybe try something with pygame gui and see if it actually works?
 
 For future additions/plans:
 - Adding colour to invidivual platforms will only be possible if I add another parameter to normal platforms.
+
+coin_hitbox(a) to coin_graphic(a) where a can be subbed with either x or y is:
+coin_graphic(a) = (coin_hitbox(a) + 7.2
 """
 
 ### GAME ENGINE FUNCTIONS
@@ -579,6 +582,21 @@ edit_coin_button = pygame_gui.elements.UIButton(
     text="Edit Coin",
     manager=manager_edit,
 )
+save_button = pygame_gui.elements.UIButton(
+    relative_rect=pygame.Rect(540, 0, 125, 50),
+    text="Save",
+    manager=manager_edit,
+)
+run_button = pygame_gui.elements.UIButton(
+    relative_rect=pygame.Rect(675, 0, 125, 50),
+    text="Run",
+    manager=manager_edit,
+)
+export_button = pygame_gui.elements.UIButton(
+    relative_rect=pygame.Rect(810, 0, 125, 50),
+    text="Export",
+    manager=manager_edit,
+)
 
 # set_text_scale(scale: float, sub_chunk: TextLineChunkFTFont | None = None) this could be used?
 
@@ -697,8 +715,8 @@ bosst2_enemy_button = pygame_gui.elements.UIButton(
     visible=False,
 )
 
-editing_panel = pygame.Rect(200, 200, 200, 100)
-show_editpanel = False
+creating_panel = pygame.Rect(200, 200, 200, 300)
+show_createpanel = False
 
 # gna need like 4 of these broo
 # im js realizing that im eventually gonna have to add more ids and names to platforms as a parameter bruhhhhh
@@ -706,34 +724,129 @@ show_editpanel = False
 # im gonna have to link up everything toooo
 
 
-# gotta create fields for each of these
-stationary_editor = pygame_gui.elements.UILabel(
-    relative_rect=pygame.Rect(200, 200, 200, 100),
-    text="Editing [stationary]",
+# Start with the stationary first, but others can reuse stationary and add more. start with moving or something.
+
+# NOTE sc stands for 'stationary-creator'
+sc_title = pygame_gui.elements.UILabel(
+    relative_rect=pygame.Rect(200, 170, 200, 100),
+    text="Creating [stationary]",
+    manager=manager_edit,
+    visible=False,
+)
+sc_name_label = pygame_gui.elements.UILabel(
+    relative_rect=pygame.Rect(200, 230, 100, 50),
+    text="Name: ",
+    manager=manager_edit,
+    visible=False,
+)
+sc_name_entry = pygame_gui.elements.UITextEntryLine( # where are the entries + i don't understand how the thing even works bruh
+    relative_rect=pygame.Rect(210, 270, 180, 30),
+    manager=manager_edit,
+    visible=False,
+)
+sc_coordinates_label = pygame_gui.elements.UILabel(
+    relative_rect=pygame.Rect(200, 270, 200, 100),
+    text="Coordinates from top-left",
+    manager=manager_edit,
+    visible=False,
+)
+sc_x_label = pygame_gui.elements.UILabel(
+    relative_rect=pygame.Rect(220, 330, 20, 20),
+    text="x: ",
+    manager=manager_edit,
+    visible=False,
+)
+sc_x_entry = pygame_gui.elements.UITextEntryLine(
+    relative_rect=pygame.Rect(240, 330, 60, 30),
+    manager=manager_edit,
+    visible=False,
+)
+sc_y_label = pygame_gui.elements.UILabel(
+    relative_rect=pygame.Rect(310, 330, 20, 20),
+    text="y: ",
+    manager=manager_edit,
+    visible=False,
+)
+sc_y_entry = pygame_gui.elements.UITextEntryLine(
+    relative_rect=pygame.Rect(330, 330, 60, 30),
+    manager=manager_edit,
+    visible=False,
+)
+sc_length_label = pygame_gui.elements.UILabel(
+    relative_rect=pygame.Rect(220, 370, 60, 20),
+    text="Length: ",
+    manager=manager_edit,
+    visible=False,
+)
+sc_length_entry = pygame_gui.elements.UITextEntryLine(
+    relative_rect=pygame.Rect(290, 370, 80, 30),
+    manager=manager_edit,
+    visible=False,
+)
+sc_height_label = pygame_gui.elements.UILabel(
+    relative_rect=pygame.Rect(220, 410, 60, 20),
+    text="Height: ",
+    manager=manager_edit,
+    visible=False,
+)
+sc_height_entry = pygame_gui.elements.UITextEntryLine(
+    relative_rect=pygame.Rect(290, 410, 80, 30),
+    manager=manager_edit,
+    visible=False,
+)
+sc_create_button = pygame_gui.elements.UIButton(
+    relative_rect=pygame.Rect(230, 450, 100, 30),
+    text="Create",
     manager=manager_edit,
     visible=False,
 )
 
 
 
-enemies_editor = pygame_gui.elements.UILabel(
+enemies_creator_title = pygame_gui.elements.UILabel(
     relative_rect=pygame.Rect(200, 200, 200, 100),
     text="Editing [enemy]",
     manager=manager_edit,
     visible=False,
 )
-moving_editor = pygame_gui.elements.UILabel(
+"""
+- monitoring range (x1 to x2, y1 to y2) 
+- starting movement (left or right)
+- dropdown for type of enemy
+"""
+moving_creator_title = pygame_gui.elements.UILabel(
     relative_rect=pygame.Rect(200, 200, 200, 100),
     text="Editing [moving]",
     manager=manager_edit,
     visible=False,
 )
-scrolling_editor = pygame_gui.elements.UILabel(
+"""
+- speed 
+- start (aka min in code)
+- end (aka max in code)
+- direction
+- orientation
+
+I can do speed, starting direction, and orientation pretty easily. min/max might require more functin because they rely on orientation.
+"""
+
+scrolling_creator_title = pygame_gui.elements.UILabel(
     relative_rect=pygame.Rect(200, 200, 200, 100),
     text="Editing [scrolling]",
     manager=manager_edit,
     visible=False,
 )
+"""
+- speed (aka velocity in code)
+- start
+- end
+- direction
+- expressed cooldown
+- constant cooldown (find the difference between these later)
+- direction
+- orientation
+consider the limitations as found in the moving platforms.
+"""
 
 """
 A few types of edit boxes:
@@ -806,7 +919,7 @@ while running:
         screen.blit(back_text, (40, 47))
 
         if show_emptygamename_error:
-            screen.blit(empty_gamename_text, (game_name_input[0], game_name_input[1] + game_name_input[3] + 20))
+            screen.blit(empty_gamename_text, (480, 300))
 
         time_delta = clock.tick(60) / 1000.0
         manager_create.update(time_delta)
@@ -852,10 +965,10 @@ while running:
                                     "moving_lava": {},
                                     "lava": {},
                                     "og": {},
-                                    "player": [],
-                                    "og_player": [],
-                                    "coin_hitbox": [],
-                                    "coin_graphic": [],
+                                    "player": pygame.Rect(120, 120, 18, 18),
+                                    "og_player": pygame.Rect(120, 120, 18, 18),
+                                    "coin_hitbox": pygame.Rect(920, 680, 14.4, 14.4),
+                                    "coin_graphic": [927.2, 687.2],
                                     "powerups": {},
                                     "enemies": {},
                                     "og_enemies": {},
@@ -884,7 +997,9 @@ while running:
         screen.fill(colours["skyblue"]) # background
 
         if show_platformspanel:
-            pygame.draw.rect(screen, colours["dark_navy"], platforms_panel) # it works. might have to change the colour though.
+            pygame.draw.rect(screen, colours["dark_navy"], platforms_panel)
+        if show_createpanel:
+            pygame.draw.rect(screen, colours["navy_blue"], creating_panel)
 
         time_delta = clock.tick(60) / 1000.0
         manager_edit.update(time_delta)
@@ -910,6 +1025,55 @@ while running:
                     active_screen = change_screen("edit", "main", active_screen)
                     show_json_error = False
                     show_emptygamename_error = False
+                if event.ui_element == save_button:
+                    game_info = copy.deepcopy(new_game_info)
+                if event.ui_element == run_button:
+                    game_info = copy.deepcopy(new_game_info)
+
+                    # might turn this into a function or something. but at the same time there are so many... variables. I want to reorganize it sometime to make it a lot simpler.
+                    # potentially I'll put all these variables into a single dictionary.
+                    active_screen = change_screen("edit", "play", active_screen)
+
+                    # Gotta load some other dictionaries before actually loading the game
+                    active_level = {}
+                    for level in game_info["levels"]:
+                        active_level[level] = False
+                    active_level["1"] = True
+                    velocities = {"player": 0,}
+                    for enemy in game_info["levels"]["1"]["enemies"]:
+                        velocities[enemy] = 0
+                    start_time = time.time()
+                    elapsed_time = 0
+                    active_speed_boost = 0
+                    active_jump_boost = 0
+                    move_speed = 3.6
+                    jump_strength = 8.64
+                    bot_jump_strength = 8.64
+                    gravity = 0.72
+
+                    for i in range(1, len(active_level) + 1):
+                        if active_level[str(i)]:
+                            platforms = game_info["levels"][str(i)]["normal"]
+                            bouncy_platforms = game_info["levels"][str(i)]["bouncy"]
+                            moving_platforms = game_info["levels"][str(i)]["moving"]
+                            og_platforms = game_info["levels"][str(i)]["og"].copy()
+                            player = game_info["levels"][str(i)]["player"]
+                            coin_hitbox = game_info["levels"][str(i)]["coin_hitbox"]
+                            coin_graphic = game_info["levels"][str(i)]["coin_graphic"]
+                            lava_platforms = game_info["levels"][str(i)]["lava"].copy()
+                            moving_lava_platforms = game_info["levels"][str(i)]["moving_lava"]
+                            powerups = game_info["levels"][str(i)]["powerups"]
+                            enemies = game_info["levels"][str(i)]["enemies"]
+                            og_enemies = game_info["levels"][str(i)]["og_enemies"]
+                            scroller_platforms = game_info["levels"][str(i)]["scroller_platforms"]
+                            lava_scroller_platforms = game_info["levels"][str(i)]["lava_scroller_platforms"]
+                            og_scroller_platforms = game_info["levels"][str(i)]["og_scroller_platforms"]
+
+                    blocked_left, blocked_right, velocities, active_level, game_info, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms = reset_level(active_level, game_info, og_platforms, moving_platforms, moving_lava_platforms, scroller_platforms, lava_scroller_platforms, og_scroller_platforms)
+
+
+                if event.ui_element == export_button:
+                    print('hi')
                 if event.ui_element == add_platform_button:
                     show_platformspanel = True
 
@@ -962,6 +1126,72 @@ while running:
                     bosst2_enemy_button.hide()
 
                     exit_platforms_button.hide()
+                if event.ui_element == stationary_platform_button:
+                    show_createpanel = True
+                    sc_title.show()
+                    sc_title.set_text("New Stationary Platform")
+                    sc_name_label.show()
+                    sc_name_entry.show()
+                    sc_coordinates_label.show()
+                    sc_x_label.show()
+                    sc_x_entry.show()
+                    sc_y_label.show()
+                    sc_y_entry.show()
+                    sc_length_label.show()
+                    sc_length_entry.show()
+                    sc_height_label.show()
+                    sc_height_entry.show()
+                    sc_create_button.show()
+                if event.ui_element == sc_create_button: 
+
+                    # NOTE: might have to change the ["1"] to a variable that tracks the currently editing level of the editor
+                    # Gotta add a ton of error messages too
+                    # gotta check what the true object is: normal, lava, powerup, etc
+                    # have to add error messages for same-named things idk
+
+                    # now, I might just work:
+                    # on a save button (to save the new_game_info to the game_info)
+                    # on a run button (loads the play screen)
+                    # need to add default player and coin thing + add player/coin editing
+                    # on a pygame-to-json converter (export button)
+                    
+                    no_creator_error = True
+                    object_name = sc_name_entry.get_text()
+                    if object_name.strip() == "":
+                        print('dum error')
+                        no_creator_error = False
+                        
+                        
+
+                    object_x = sc_x_entry.get_text()
+                    if object_name.strip() == "":
+                        print('dum error')
+                        no_creator_error = False
+
+                    object_y = sc_y_entry.get_text()
+                    if object_name.strip() == "":
+                        print('dum error')
+                        no_creator_error = False
+
+                    object_length = sc_length_entry.get_text()
+                    if object_name.strip() == "":
+                        print('dum error')
+                        no_creator_error = False
+
+                    object_height = sc_height_entry.get_text()
+                    if object_name.strip() == "":
+                        print('dum error')
+                        no_creator_error = False
+
+                    if no_creator_error:
+                        new_game_info["levels"]["1"]["normal"][object_name] = pygame.Rect(float(object_x), float(object_y), float(object_length), float(object_height))
+                        print(new_game_info)
+
+
+
+
+
+
 
         # Handling exiting the game
             if event.type == pygame.QUIT:
