@@ -13,11 +13,11 @@ from tkinter import filedialog
 ROADMAP:
 
 Additions to add soon
+- Object IDs MUST become a priority soon because my game editor has to rely on a way to distinguish two types of enemies (two buttons) while they're part of the same dictionary (enemies)
+- Making sc creator thing distinguish between normal, lava, bouncy, etc.
 - Functionality to rest of object buttons
 - Error handling and UI fixes
-- Converter to JSON & Export
-    - Might work? It needs further testing and it's still a bit, bit weird.
-    - Repurpose 'Save' to add more functionality.
+- Add a way to remember previous screens
 - Sample games from prior ParkourPro levels
 
 Additions for later
@@ -561,6 +561,24 @@ def create_game_id():
         game_id += random.randint(0, 10) * (10 ** i)
     return game_id
 
+def create_object():
+    show_createpanel = True
+    sc_title.show()
+    sc_title.set_text("New Stationary Platform")
+    sc_name_label.show()
+    sc_name_entry.show()
+    sc_coordinates_label.show()
+    sc_x_label.show()
+    sc_x_entry.show()
+    sc_y_label.show()
+    sc_y_entry.show()
+    sc_length_label.show()
+    sc_length_entry.show()
+    sc_height_label.show()
+    sc_height_entry.show()
+    sc_create_button.show()
+    return show_createpanel
+
 game_width = 1080
 game_height = 720
 
@@ -788,6 +806,7 @@ playercoin_save_button = pygame_gui.elements.UIButton(
 )
 
 # set_text_scale(scale: float, sub_chunk: TextLineChunkFTFont | None = None) this could be used?
+creating_object = None
 
 platforms_section = pygame_gui.elements.UILabel(
     relative_rect=pygame.Rect(25, 100, 150, 25),
@@ -1219,10 +1238,6 @@ while running:
                     show_json_error = False
                     show_emptygamename_error = False
 
-                # I have a new idea. When clicking a button that enables/disables something (True/False), instead, make it say (x is not x) so that if you click it again,
-                # It disappears.
-
-
                 if event.ui_element == edit_player_button:
                     show_playerpanel = not show_playerpanel
                     show_coinpanel = False
@@ -1384,27 +1399,44 @@ while running:
                     bosst2_enemy_button.hide()
 
                     exit_platforms_button.hide()
+
+
+
+
                 if event.ui_element == stationary_platform_button:
-                    show_createpanel = True
-                    sc_title.show()
-                    sc_title.set_text("New Stationary Platform")
-                    sc_name_label.show()
-                    sc_name_entry.show()
-                    sc_coordinates_label.show()
-                    sc_x_label.show()
-                    sc_x_entry.show()
-                    sc_y_label.show()
-                    sc_y_entry.show()
-                    sc_length_label.show()
-                    sc_length_entry.show()
-                    sc_height_label.show()
-                    sc_height_entry.show()
-                    sc_create_button.show()
+                    show_createpanel = create_object()
+                    creating_object = "stationary_platform_button"
+                    sc_title.set_text("New Stationary Platform") # bruh this
+                
+                if event.ui_element == bouncy_platform_button:
+                    show_createpanel = create_object()
+                    creating_object = "bouncy_platform_button"
+                    sc_title.set_text("New Bouncy Platform")
+                
+                if event.ui_element == stationary_lava_button:
+                    show_createpanel = create_object()
+                    creating_object = "stationary_lava_button"
+                    sc_title.set_text("New Lava Platform")
+                
+                if event.ui_element == jumpboost_button:
+                    show_createpanel = create_object()
+                    creating_object = "jumpboost_button"
+                    sc_title.set_text("New Jumpboost Powerup")
+                
+                if event.ui_element == speedboost_button:
+                    show_createpanel = create_object()
+                    creating_object = "speedboost_button"
+                    sc_title.set_text("New Speedboost Powerup")
+                
+                
+                
                 if event.ui_element == sc_create_button: 
 
                     # NOTE: might have to change the ["1"] to a variable that tracks the currently editing level of the editor
                     # Gotta add a ton of error messages too
                     # gotta check what the true object is: normal, lava, powerup, etc
+                        #- Question is how?
+                        # 
                     # have to add error messages for same-named things idk
 
                     # now, I might just work:
@@ -1418,10 +1450,8 @@ while running:
                     if object_name.strip() == "":
                         print('dum error')
                         no_creator_error = False
-                        
-                        
-
                     object_x = sc_x_entry.get_text()
+
                     if object_name.strip() == "":
                         print('dum error')
                         no_creator_error = False
@@ -1442,13 +1472,16 @@ while running:
                         no_creator_error = False
 
                     if no_creator_error:
-                        new_game_info["levels"]["1"]["normal"][object_name] = pygame.Rect(float(object_x), float(object_y), float(object_length), float(object_height))
-
-
-
-
-
-
+                        if creating_object == "stationary_platform_button":
+                            new_game_info["levels"]["1"]["normal"][object_name] = pygame.Rect(float(object_x), float(object_y), float(object_length), float(object_height))
+                        if creating_object == "bouncy_platform_button":
+                            new_game_info["levels"]["1"]["bouncy"][object_name] = pygame.Rect(float(object_x), float(object_y), float(object_length), float(object_height))
+                        if creating_object == "stationary_lava_button":
+                            new_game_info["levels"]["1"]["lava"][object_name] = pygame.Rect(float(object_x), float(object_y), float(object_length), float(object_height))
+                        if creating_object == "jumpboost_button":
+                            new_game_info["levels"]["1"]["powerups"][object_name] = [pygame.Rect(float(object_x), float(object_y), float(object_length), float(object_height)), "jumpboost"]
+                        if creating_object == "speedboost_button":
+                            new_game_info["levels"]["1"]["powerups"][object_name] = [pygame.Rect(float(object_x), float(object_y), float(object_length), float(object_height)), "speedboost"]
 
         # Handling exiting the game
             if event.type == pygame.QUIT:
