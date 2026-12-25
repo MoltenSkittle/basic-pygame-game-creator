@@ -1,5 +1,6 @@
 import copy
 import json
+import os
 import pygame
 import pygame_gui
 import random
@@ -9,18 +10,22 @@ import tkinter as tk
 from tkinter import filedialog
 
 """
-- Consider using pygame_gui
-- Consider adding converter to JSON
-- Maybe some of the sample screens can be the levels from my previous parkourpro coding project.
+ROADMAP:
 
-I can make a converter and everything but I really want to work on the editor window first.
-Maybe enable it
-Then create  window where it kind of simulates it in a smaller window. (gonna be annoying with scale)
-Create proportions for tools and simulation screen
-Maybe try something with pygame gui and see if it actually works?
+Additions to add soon
+- Functionality to rest of object buttons
+- Error handling and UI fixes
+- Converter to JSON & Export
+    - Might work? It needs further testing and it's still a bit, bit weird.
+    - Repurpose 'Save' to add more functionality.
+- Sample games from prior ParkourPro levels
 
-For future additions/plans:
-- Adding colour to invidivual platforms will only be possible if I add another parameter to normal platforms.
+Additions for later
+- Edit existing platforms
+- A game preview screen
+- Add colour and IDs to each platform (to make platforms able to have the same name)
+- More levels
+
 
 coin_hitbox(a) to coin_graphic(a) where a can be subbed with either x or y is:
 coin_graphic(a) = (coin_hitbox(a) + 7.2
@@ -377,8 +382,134 @@ def convert_to_game(data):
 
     return game_info
 
+
 def convert_to_json(game_info):
-    print('will be added soon!')
+    # Will have to consider more levels later
+    data = {
+    "game_name": game_info["game_name"],
+    "game_id": game_info["game_id"],
+    "8fd415a027d03cf6828ef1c997dbda14972445a210545af64d2d142c6eaa2dad": True,
+    "levels": {}
+    }
+
+    
+    for level in game_info["levels"]: # might not work btw.
+        data["levels"][level] = {
+            "normal": {},
+            "bouncy": {},
+            "moving": {},
+            "moving_lava": {},
+            "lava": {},
+            "og": {},
+            "player": {},
+            "og_player": {},
+            "coin_hitbox": {},
+            "coin_graphic": {},
+            "powerups": {},
+            "enemies": {},
+            "og_enemies": {},
+            "scroller_platforms": {},
+            "lava_scroller_platforms": {},
+            "og_scroller_platforms": {},
+        }
+
+
+        # SINGLE PARAMETER CONVERTER
+        for platform in game_info["levels"][level]["normal"]:
+            data["levels"][level]["normal"][platform] = []
+            for i in range(4):
+                data["levels"][level]["normal"][platform].append(game_info["levels"][level]["normal"][platform][i])
+
+        for platform in game_info["levels"][level]["bouncy"]:
+            data["levels"][level]["bouncy"][platform] = []
+            for i in range(4):
+                data["levels"][level]["bouncy"][platform].append(game_info["levels"][level]["bouncy"][platform][i])
+
+        for platform in game_info["levels"][level]["lava"]:
+            data["levels"][level]["lava"][platform] = []
+            for i in range(4):
+                data["levels"][level]["lava"][platform].append(game_info["levels"][level]["lava"][platform][i])
+
+        data["levels"][level]["player"] = []
+        data["levels"][level]["og_player"] = []
+        data["levels"][level]["coin_hitbox"] = []
+        for i in range(4):
+            data["levels"][level]["player"].append(game_info["levels"][level]["player"][i])
+            data["levels"][level]["og_player"].append(game_info["levels"][level]["og_player"][i])
+            data["levels"][level]["coin_hitbox"].append(game_info["levels"][level]["coin_hitbox"][i])
+        data["levels"][level]["coin_graphic"] = copy.deepcopy(game_info["levels"][level]["coin_graphic"])
+
+        # MULTI PARAMETER CONVERTER
+        for platform in game_info["levels"][level]["moving"]:
+            data["levels"][level]["moving"][platform] = [[], []]
+            for i in range(4):
+                data["levels"][level]["moving"][platform][0].append(game_info["levels"][level]["moving"][platform][0][i])
+            for i in range(5):
+                data["levels"][level]["moving"][platform][1].append(game_info["levels"][level]["moving"][platform][1][i])
+                
+        for platform in game_info["levels"][level]["moving_lava"]:
+            data["levels"][level]["moving"][platform] = [[], []]
+            for i in range(4):
+                data["levels"][level]["moving_lava"][platform][0].append(game_info["levels"][level]["moving_lava"][platform][0][i])
+            for i in range(5):
+                data["levels"][level]["moving_lava"][platform][1].append(game_info["levels"][level]["moving_lava"][platform][1][i])
+                
+        for platform in game_info["levels"][level]["og"]:
+            data["levels"][level]["moving"][platform] = [[], []]
+            for i in range(4):
+                data["levels"][level]["og"][platform][0].append(game_info["levels"][level]["og"][platform][0][i])
+            for i in range(5):
+                data["levels"][level]["og"][platform][1].append(game_info["levels"][level]["og"][platform][1][i])
+                
+        for enemy in game_info["levels"][level]["enemies"]:
+            data["levels"][level]["enemies"][enemy] = [[], []]
+            for i in range(4):
+                data["levels"][level]["enemies"][enemy][0].append(game_info["levels"][level]["enemies"][enemy][0][i])
+            for i in range(4):
+                data["levels"][level]["enemies"][enemy][1].append(game_info["levels"][level]["enemies"][enemy][1][i])
+            for i in range(3):
+                data["levels"][level]["enemies"][enemy].append(game_info["levels"][level]["enemies"][enemy][2 + i])
+                
+        for enemy in game_info["levels"][level]["og_enemies"]:
+            data["levels"][level]["enemies"][enemy] = [[], []]
+            for i in range(4):
+                data["levels"][level]["og_enemies"][enemy][0].append(game_info["levels"][level]["og_enemies"][enemy][0][i])
+            for i in range(4):
+                data["levels"][level]["og_enemies"][enemy][1].append(game_info["levels"][level]["og_enemies"][enemy][1][i])
+            for i in range(3):
+                data["levels"][level]["og_enemies"][enemy].append(game_info["levels"][level]["og_enemies"][enemy][2 + i])
+
+        for powerup in game_info["levels"][level]["powerups"]:
+            data["levels"][level]["powerups"][powerup] = [[]]
+            for i in range(4):
+                data["levels"][level]["powerups"][powerup][0].append(game_info["levels"][level]["powerups"][powerup][0][i])
+            data["levels"][level]["powerups"][powerup].append(game_info["levels"][level]["powerups"][powerup][1])
+
+        for scroller in game_info["levels"][level]["scroller_platforms"]:
+            data["levels"][level]["scroller_platforms"][scroller] = [[], []]
+            for i in range(4):
+                data["levels"][level]["scroller_platforms"][scroller][0].append(game_info["levels"][level]["scroller_platforms"][scroller][0][i])
+            for i in range(6):
+                data["levels"][level]["scroller_platforms"][scroller][1].append(game_info["levels"][level]["scroller_platforms"][scroller][1][i])
+            data["levels"][level]["scroller_platforms"][scroller].append(game_info["levels"][level]["scroller_platforms"][scroller][2])
+
+        for scroller in game_info["levels"][level]["lava_scroller_platforms"]:
+            data["levels"][level]["lava_scroller_platforms"][scroller] = [[], []]
+            for i in range(4):
+                data["levels"][level]["lava_scroller_platforms"][scroller][0].append(game_info["levels"][level]["lava_scroller_platforms"][scroller][0][i])
+            for i in range(6):
+                data["levels"][level]["lava_scroller_platforms"][scroller][1].append(game_info["levels"][level]["lava_scroller_platforms"][scroller][1][i])
+            data["levels"][level]["lava_scroller_platforms"][scroller].append(game_info["levels"][level]["lava_scroller_platforms"][scroller][2])
+
+        for scroller in game_info["levels"][level]["og_scroller_platforms"]:
+            data["levels"][level]["og_scroller_platforms"][scroller] = [[], []]
+            for i in range(4):
+                data["levels"][level]["og_scroller_platforms"][scroller][0].append(game_info["levels"][level]["og_scroller_platforms"][scroller][0][i])
+            for i in range(6):
+                data["levels"][level]["og_scroller_platforms"][scroller][1].append(game_info["levels"][level]["og_scroller_platforms"][scroller][1][i])
+            data["levels"][level]["og_scroller_platforms"][scroller].append(game_info["levels"][level]["og_scroller_platforms"][scroller][2])
+
+    return data
 
 # Loads game files
 def load_game_file():
@@ -402,10 +533,27 @@ def load_game_file():
     if file_path:
         with open(file_path, "r") as file:
             data = json.load(file)
+        if "8fd415a027d03cf6828ef1c997dbda14972445a210545af64d2d142c6eaa2dad" not in data:
+            data = "INVALID"
 
-    if "8fd415a027d03cf6828ef1c997dbda14972445a210545af64d2d142c6eaa2dad" not in data:
-        data = "INVALID"
+
     return data
+
+def save_game_file(data):
+    root = tk.Tk()
+    root.withdraw()
+
+    file_path = filedialog.asksaveasfilename(
+        defaultextension=".json",
+        filetypes=[("JSON files", "*.json")],
+        title="Save JSON file"
+    )
+
+    if file_path:
+        with open(file_path, "w") as f:
+            json.dump(data, f, indent=4)
+
+    root.destroy()
 
 def create_game_id():
     game_id = 0
@@ -596,6 +744,47 @@ export_button = pygame_gui.elements.UIButton(
     relative_rect=pygame.Rect(810, 0, 125, 50),
     text="Export",
     manager=manager_edit,
+)
+
+
+
+playercoin_panel = pygame.Rect(260, 75, 200, 120)
+show_playerpanel = False
+show_coinpanel = False
+
+playercoin_title = pygame_gui.elements.UILabel(
+    relative_rect=pygame.Rect(270, 80, 100, 30),
+    text="Editing []",
+    manager=manager_edit,
+    visible=False,
+)
+playercoin_x_label = pygame_gui.elements.UILabel(
+    relative_rect=pygame.Rect(270, 100, 100, 30),
+    text="X-coordinate:",
+    manager=manager_edit,
+    visible=False,
+)
+playercoin_x_entry = pygame_gui.elements.UITextEntryLine( # where are the entries + i don't understand how the thing even works bruh
+    relative_rect=pygame.Rect(380, 100, 70, 30),
+    manager=manager_edit,
+    visible=False,
+)
+playercoin_y_label = pygame_gui.elements.UILabel(
+    relative_rect=pygame.Rect(270, 130, 100, 30),
+    text="Y-coordinate:",
+    manager=manager_edit,
+    visible=False,
+)
+playercoin_y_entry = pygame_gui.elements.UITextEntryLine( # where are the entries + i don't understand how the thing even works bruh
+    relative_rect=pygame.Rect(380, 130, 70, 30),
+    manager=manager_edit,
+    visible=False,
+)
+playercoin_save_button = pygame_gui.elements.UIButton(
+    relative_rect=pygame.Rect(300, 160, 50, 30),
+    text="Save",
+    manager=manager_edit,
+    visible=False,
 )
 
 # set_text_scale(scale: float, sub_chunk: TextLineChunkFTFont | None = None) this could be used?
@@ -827,7 +1016,7 @@ moving_creator_title = pygame_gui.elements.UILabel(
 - direction
 - orientation
 
-I can do speed, starting direction, and orientation pretty easily. min/max might require more functin because they rely on orientation.
+I can do speed, starting direction, and orientation pretty easily. min/max might require more function because they rely on orientation.
 """
 
 scrolling_creator_title = pygame_gui.elements.UILabel(
@@ -1000,6 +1189,10 @@ while running:
             pygame.draw.rect(screen, colours["dark_navy"], platforms_panel)
         if show_createpanel:
             pygame.draw.rect(screen, colours["navy_blue"], creating_panel)
+        if show_playerpanel:
+            pygame.draw.rect(screen, colours["navy_blue"], playercoin_panel)
+        if show_coinpanel:
+            pygame.draw.rect(screen, colours["navy_blue"], playercoin_panel)
 
         time_delta = clock.tick(60) / 1000.0
         manager_edit.update(time_delta)
@@ -1025,8 +1218,70 @@ while running:
                     active_screen = change_screen("edit", "main", active_screen)
                     show_json_error = False
                     show_emptygamename_error = False
+
+                # I have a new idea. When clicking a button that enables/disables something (True/False), instead, make it say (x is not x) so that if you click it again,
+                # It disappears.
+
+
+                if event.ui_element == edit_player_button:
+                    show_playerpanel = not show_playerpanel
+                    show_coinpanel = False
+                    if show_playerpanel:
+                        playercoin_title.show()
+                        playercoin_title.set_text("Editing Player")
+                        playercoin_x_label.show()
+                        playercoin_x_entry.show()
+                        playercoin_y_label.show()
+                        playercoin_y_entry.show()
+                        playercoin_save_button.show()
+                    else:
+                        playercoin_title.hide()
+                        playercoin_x_label.hide()
+                        playercoin_x_entry.hide()
+                        playercoin_y_label.hide()
+                        playercoin_y_entry.hide()
+                        playercoin_save_button.hide()
+                if event.ui_element == edit_coin_button:
+                    show_playerpanel = False
+                    show_coinpanel = not show_coinpanel
+                    if show_coinpanel:
+                        playercoin_title.show()
+                        playercoin_title.set_text("Editing Coin")
+                        playercoin_x_label.show()
+                        playercoin_x_entry.show()
+                        playercoin_y_label.show()
+                        playercoin_y_entry.show()
+                        playercoin_save_button.show()
+                    else:
+                        playercoin_title.hide()
+                        playercoin_x_label.hide()
+                        playercoin_x_entry.hide()
+                        playercoin_y_label.hide()
+                        playercoin_y_entry.hide()
+                        playercoin_save_button.hide()
+                if event.ui_element == playercoin_save_button:
+                    object_x = float(playercoin_x_entry.get_text())
+                    object_y = float(playercoin_y_entry.get_text())
+
+                    if show_playerpanel:
+                        new_game_info["levels"]["1"]["player"] = pygame.Rect(float(object_x), float(object_y), 18, 18)
+                        new_game_info["levels"]["1"]["og_player"] = pygame.Rect(float(object_x), float(object_y), 18, 18)
+                        show_playerpanel = False
+                    if show_coinpanel:
+                        new_game_info["levels"]["1"]["coin_hitbox"] = pygame.Rect(float(object_x), float(object_y), 14.4, 14.4)
+                        new_game_info["levels"]["1"]["coin_graphic"] = (float(object_x) + 7.2, float(object_y) + 7.2)
+                        show_coinpanel = False
+                    
+                    playercoin_title.hide()
+                    playercoin_x_label.hide()
+                    playercoin_x_entry.hide()
+                    playercoin_y_label.hide()
+                    playercoin_y_entry.hide()
+                    playercoin_save_button.hide()
+
                 if event.ui_element == save_button:
                     game_info = copy.deepcopy(new_game_info)
+                    # NOTE DO MORE (idk make it change the JSON file it's attached to!)
                 if event.ui_element == run_button:
                     game_info = copy.deepcopy(new_game_info)
 
@@ -1073,7 +1328,10 @@ while running:
 
 
                 if event.ui_element == export_button:
-                    print('hi')
+                    game_info = copy.deepcopy(new_game_info)
+                    data = convert_to_json(game_info)
+                    save_game_file(data)
+
                 if event.ui_element == add_platform_button:
                     show_platformspanel = True
 
@@ -1185,7 +1443,6 @@ while running:
 
                     if no_creator_error:
                         new_game_info["levels"]["1"]["normal"][object_name] = pygame.Rect(float(object_x), float(object_y), float(object_length), float(object_height))
-                        print(new_game_info)
 
 
 
