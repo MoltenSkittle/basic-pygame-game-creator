@@ -1,6 +1,5 @@
 import copy
 import json
-import os
 import pygame
 import pygame_gui
 import random
@@ -12,20 +11,40 @@ from tkinter import filedialog
 """
 ROADMAP:
 
+Goals for today
+- Make clicking 'create' make the creating panel disappear
+- Start working on scroller platforms
+
 Additions to add soon
 - Object IDs MUST become a priority soon because my game editor has to rely on a way to distinguish two types of enemies (two buttons) while they're part of the same dictionary (enemies)
-- Making sc creator thing distinguish between normal, lava, bouncy, etc.
 - Functionality to rest of object buttons
 - Error handling and UI fixes
+    - Blank/incorrect type for the entries
+    - Repeat platform names
 - Add a way to remember previous screens
 - Sample games from prior ParkourPro levels
+- Reset the CREATE screen after like clicking on it
+- Perhaps think of a better name for 'scrolling' platforms
+- Might have to change the ["1"] to a variable that tracks the currently editing level of the editor
+- Make save screen do more
 
 Additions for later
 - Edit existing platforms
 - A game preview screen
 - Add colour and IDs to each platform (to make platforms able to have the same name)
 - More levels
+- Organize existing variables related to game state so that it's more organized.
 
+
+REFERENCES
+
+
+dropdown.change_options_list(
+    options_list,
+    starting_option
+)
+
+set_text_scale(scale: float, sub_chunk: TextLineChunkFTFont | None = None)
 
 coin_hitbox(a) to coin_graphic(a) where a can be subbed with either x or y is:
 coin_graphic(a) = (coin_hitbox(a) + 7.2
@@ -157,9 +176,9 @@ def reset_level(active_level, game_info, og_platforms, moving_platforms, moving_
             game_info["levels"][str(i)]["enemies"] = copy.deepcopy(game_info["levels"][str(i)]["og_enemies"])
     for platform in og_platforms:
         if platform in moving_platforms:
-            moving_platforms[platform][0] = og_platforms[platform][0].copy()
+            moving_platforms[platform] = copy.deepcopy(og_platforms[platform])
         elif platform in moving_lava_platforms:
-            moving_lava_platforms[platform][0] = og_platforms[platform][0].copy()
+            moving_lava_platforms[platform][0] = copy.deeocopy(og_platforms[platform][0])
     for platform in og_scroller_platforms:
         if platform in scroller_platforms:
             scroller_platforms[platform][0] = og_scroller_platforms[platform][0].copy()
@@ -384,7 +403,6 @@ def convert_to_game(data):
 
 
 def convert_to_json(game_info):
-    # Will have to consider more levels later
     data = {
     "game_name": game_info["game_name"],
     "game_id": game_info["game_id"],
@@ -393,7 +411,7 @@ def convert_to_json(game_info):
     }
 
     
-    for level in game_info["levels"]: # might not work btw.
+    for level in game_info["levels"]:
         data["levels"][level] = {
             "normal": {},
             "bouncy": {},
@@ -561,10 +579,10 @@ def create_game_id():
         game_id += random.randint(0, 10) * (10 ** i)
     return game_id
 
-def create_object():
-    show_createpanel = True
-    sc_title.show()
-    sc_title.set_text("New Stationary Platform")
+def sc_create_object():
+    show_scpanel = True
+    creator_title.show()
+    creator_title.set_text("New Stationary Platform")
     sc_name_label.show()
     sc_name_entry.show()
     sc_coordinates_label.show()
@@ -577,7 +595,107 @@ def create_object():
     sc_height_label.show()
     sc_height_entry.show()
     sc_create_button.show()
-    return show_createpanel
+    mc_speed_label.hide()
+    mc_speed_entry.hide()
+    mc_orientation_label.hide()
+    mc_orientation_dropdown.hide()
+    mc_direction_label.hide()
+    mc_direction_dropdown.hide()
+    mc_starting_xy_label.hide()
+    mc_starting_xy_entry.hide()
+    mc_ending_xy_label.hide()
+    mc_ending_xy_entry.hide()
+    mc_create_button.hide()
+    return show_scpanel
+
+def mc_create_object():
+    show_mcpanel = True
+    creator_title.show()
+    sc_name_label.show()
+    sc_name_entry.show()
+    sc_coordinates_label.show()
+    sc_x_label.show()
+    sc_x_entry.show()
+    sc_y_label.show()
+    sc_y_entry.show()
+    sc_length_label.show()
+    sc_length_entry.show()
+    sc_height_label.show()
+    sc_height_entry.show()
+    sc_create_button.hide()
+    mc_speed_label.show()
+    mc_speed_entry.show()
+    mc_orientation_label.show()
+    mc_orientation_dropdown.show()
+    mc_direction_label.show()
+    mc_direction_dropdown.show()
+    mc_starting_xy_label.show()
+    mc_starting_xy_entry.show()
+    mc_ending_xy_label.show()
+    mc_ending_xy_entry.show()
+    mc_create_button.show()
+    return show_mcpanel
+
+def check_sc_error(creator_error):
+    object_name = sc_name_entry.get_text()
+    if object_name.strip() == "":
+        print('dum error')
+        creator_error = True
+
+    object_x = sc_x_entry.get_text()
+    if object_x.strip() == "":
+        print('dum error')
+        creator_error = True
+    else:
+        object_x = float(object_x)
+
+    object_y = sc_y_entry.get_text()
+    if object_y.strip() == "":
+        print('dum error')
+        creator_error = True
+    else:
+        object_y = float(object_y)
+
+    object_length = sc_length_entry.get_text()
+    if object_length.strip() == "":
+        print('dum error')
+        creator_error = True
+    else:
+        object_length = float(object_length)
+
+    object_height = sc_height_entry.get_text()
+    if object_height.strip() == "":
+        print('dum error')
+        creator_error = True
+    else:
+        object_height = float(object_height)
+
+    return creator_error, object_name, object_x, object_y, object_length, object_height
+
+def check_mc_error(creator_error):
+
+    object_speed = mc_speed_entry.get_text()
+    if object_speed.strip() == "":
+        print('dum error')
+        creator_error = True
+    else:
+        object_speed = float(object_speed)
+
+    starting_xy = mc_starting_xy_entry.get_text()
+    if starting_xy.strip() == "":
+        print('dum error')
+        creator_error = True
+    else:
+        starting_xy = float(starting_xy)
+
+    ending_xy = mc_ending_xy_entry.get_text()
+    if ending_xy.strip() == "":
+        print('dum error')
+        creator_error = True
+    else:
+        ending_xy = float(ending_xy)
+
+    return creator_error, object_speed, starting_xy, ending_xy
 
 game_width = 1080
 game_height = 720
@@ -600,7 +718,6 @@ colours = {
     "navy_blue": (0, 15, 135),
     "purple": (118, 0, 255),
     "magenta": (240, 0, 255),
-# add a new colour
     
     
     "black": (0, 0, 0),
@@ -676,7 +793,6 @@ manager_create = pygame_gui.UIManager((1080, 720))
 
 
 gui_create_button = pygame_gui.elements.UIButton(
-    # Bro WHYS THE TEXT SO SMALL
     relative_rect=pygame.Rect(390, 550, 300, 100),
     text="Create Game",
     manager=manager_create
@@ -709,12 +825,6 @@ slider = pygame_gui.elements.UIHorizontalSlider(
 """
 
 # Edit Screen
-# preview screen will be hard to make but genuinely helpful. I have the basic game file ready, though.
-# maybe try making the widgets to customize the platforms first beforehand.
-# Maybe have a bar to the side?
-    # this could defin work but how do I implement it?
-# alr time to SPAM gui.
-# probably reset the CREATE screen after like clicking on it
 
 
 manager_edit = pygame_gui.UIManager((1080, 720))
@@ -748,18 +858,13 @@ edit_coin_button = pygame_gui.elements.UIButton(
     text="Edit Coin",
     manager=manager_edit,
 )
-save_button = pygame_gui.elements.UIButton(
-    relative_rect=pygame.Rect(540, 0, 125, 50),
-    text="Save",
-    manager=manager_edit,
-)
 run_button = pygame_gui.elements.UIButton(
-    relative_rect=pygame.Rect(675, 0, 125, 50),
+    relative_rect=pygame.Rect(540, 0, 125, 50),
     text="Run",
     manager=manager_edit,
 )
 export_button = pygame_gui.elements.UIButton(
-    relative_rect=pygame.Rect(810, 0, 125, 50),
+    relative_rect=pygame.Rect(675, 0, 125, 50),
     text="Export",
     manager=manager_edit,
 )
@@ -782,7 +887,7 @@ playercoin_x_label = pygame_gui.elements.UILabel(
     manager=manager_edit,
     visible=False,
 )
-playercoin_x_entry = pygame_gui.elements.UITextEntryLine( # where are the entries + i don't understand how the thing even works bruh
+playercoin_x_entry = pygame_gui.elements.UITextEntryLine(
     relative_rect=pygame.Rect(380, 100, 70, 30),
     manager=manager_edit,
     visible=False,
@@ -793,7 +898,7 @@ playercoin_y_label = pygame_gui.elements.UILabel(
     manager=manager_edit,
     visible=False,
 )
-playercoin_y_entry = pygame_gui.elements.UITextEntryLine( # where are the entries + i don't understand how the thing even works bruh
+playercoin_y_entry = pygame_gui.elements.UITextEntryLine(
     relative_rect=pygame.Rect(380, 130, 70, 30),
     manager=manager_edit,
     visible=False,
@@ -805,7 +910,6 @@ playercoin_save_button = pygame_gui.elements.UIButton(
     visible=False,
 )
 
-# set_text_scale(scale: float, sub_chunk: TextLineChunkFTFont | None = None) this could be used?
 creating_object = None
 
 platforms_section = pygame_gui.elements.UILabel(
@@ -837,7 +941,7 @@ scrolling_platform_button = pygame_gui.elements.UIButton(
     text="Scrolling",
     manager=manager_edit,
     visible=False,
-) # might need a better name for scrolling btw
+)
 
 
 lava_section = pygame_gui.elements.UILabel(
@@ -923,19 +1027,13 @@ bosst2_enemy_button = pygame_gui.elements.UIButton(
     visible=False,
 )
 
-creating_panel = pygame.Rect(200, 200, 200, 300)
-show_createpanel = False
 
-# gna need like 4 of these broo
-# im js realizing that im eventually gonna have to add more ids and names to platforms as a parameter bruhhhhh
-# rn to skip that I gotta like... idk prevent ppl from naming the same thing twice?
-# im gonna have to link up everything toooo
-
-
-# Start with the stationary first, but others can reuse stationary and add more. start with moving or something.
+creator_error = False
+sc_panel = pygame.Rect(200, 200, 200, 300)
+show_scpanel = False
 
 # NOTE sc stands for 'stationary-creator'
-sc_title = pygame_gui.elements.UILabel(
+creator_title = pygame_gui.elements.UILabel(
     relative_rect=pygame.Rect(200, 170, 200, 100),
     text="Creating [stationary]",
     manager=manager_edit,
@@ -947,7 +1045,7 @@ sc_name_label = pygame_gui.elements.UILabel(
     manager=manager_edit,
     visible=False,
 )
-sc_name_entry = pygame_gui.elements.UITextEntryLine( # where are the entries + i don't understand how the thing even works bruh
+sc_name_entry = pygame_gui.elements.UITextEntryLine(
     relative_rect=pygame.Rect(210, 270, 180, 30),
     manager=manager_edit,
     visible=False,
@@ -1022,20 +1120,85 @@ enemies_creator_title = pygame_gui.elements.UILabel(
 - starting movement (left or right)
 - dropdown for type of enemy
 """
-moving_creator_title = pygame_gui.elements.UILabel(
-    relative_rect=pygame.Rect(200, 200, 200, 100),
-    text="Editing [moving]",
+
+
+mc_panel = pygame.Rect(200, 200, 200, 500)
+show_mcpanel = False
+
+# NOTE mc stands for 'moving-creator'
+mc_speed_label = pygame_gui.elements.UILabel(
+    relative_rect=pygame.Rect(220, 450, 55, 20),
+    text="Speed: ",
     manager=manager_edit,
     visible=False,
 )
-"""
-- speed 
-- start (aka min in code)
-- end (aka max in code)
-- direction
-- orientation
+mc_speed_entry = pygame_gui.elements.UITextEntryLine(
+    relative_rect=pygame.Rect(305, 440, 80, 30),
+    manager=manager_edit,
+    visible=False,
+)
+mc_orientation_label = pygame_gui.elements.UILabel(
+    relative_rect=pygame.Rect(210, 480, 85, 20),
+    text="Orientation:",
+    manager=manager_edit,
+    visible=False,
+)
+mc_orientation_dropdown = pygame_gui.elements.UIDropDownMenu(
+    options_list=["horizontal", "vertical"],
+    starting_option="horizontal",
+    relative_rect=pygame.Rect(295, 480, 95, 30),
+    manager=manager_edit,
+    visible=False,
+)
+mc_orientation = "horizontal"
 
-I can do speed, starting direction, and orientation pretty easily. min/max might require more function because they rely on orientation.
+mc_direction_label = pygame_gui.elements.UILabel(
+    relative_rect=pygame.Rect(210, 520, 70, 20),
+    text="Direction: ",
+    manager=manager_edit,
+    visible=False,
+)
+mc_direction_dropdown = pygame_gui.elements.UIDropDownMenu(
+    options_list=["left", "right"],
+    starting_option="left",
+    relative_rect=pygame.Rect(295, 520, 70, 30),
+    manager=manager_edit,
+    visible=False,
+)
+mc_direction = "left"
+
+mc_starting_xy_label = pygame_gui.elements.UILabel( # dont trust these relative coords man
+    relative_rect=pygame.Rect(210, 560, 100, 30),
+    text="Starting x:",
+    manager=manager_edit,
+    visible=False,
+)
+mc_starting_xy_entry = pygame_gui.elements.UITextEntryLine(
+    relative_rect=pygame.Rect(305, 560, 60, 30),
+    manager=manager_edit,
+    visible=False
+)
+mc_ending_xy_label = pygame_gui.elements.UILabel(
+    relative_rect=pygame.Rect(210, 590, 100, 30),
+    text="Ending x:",
+    manager=manager_edit,
+    visible=False,
+)
+mc_ending_xy_entry = pygame_gui.elements.UITextEntryLine(
+    relative_rect=pygame.Rect(305, 590, 60, 30),
+    manager=manager_edit,
+    visible=False
+)
+mc_create_button = pygame_gui.elements.UIButton(
+    relative_rect=pygame.Rect(235, 625, 100, 30),
+    text="Create",
+    manager=manager_edit,
+    visible=False,
+)
+
+"""
+Min/max might require more function because they rely on orientation. yea bro how? how do I add the func?
+Btw gotta be smart with later additions like scrolling or enemies.
 """
 
 scrolling_creator_title = pygame_gui.elements.UILabel(
@@ -1206,8 +1369,10 @@ while running:
 
         if show_platformspanel:
             pygame.draw.rect(screen, colours["dark_navy"], platforms_panel)
-        if show_createpanel:
-            pygame.draw.rect(screen, colours["navy_blue"], creating_panel)
+        if show_scpanel:
+            pygame.draw.rect(screen, colours["navy_blue"], sc_panel)
+        if show_mcpanel:
+            pygame.draw.rect(screen, colours["navy_blue"], mc_panel)
         if show_playerpanel:
             pygame.draw.rect(screen, colours["navy_blue"], playercoin_panel)
         if show_coinpanel:
@@ -1230,6 +1395,32 @@ while running:
             # Draw GUI
             manager_edit.draw_ui(screen)
 
+            # Detect dropdownmenu changes
+            if event.type == pygame_gui.UI_DROP_DOWN_MENU_CHANGED:
+                if event.ui_element == mc_orientation_dropdown:
+                    if event.text == "horizontal":
+                        mc_direction_dropdown.kill() 
+                        mc_direction_dropdown = pygame_gui.elements.UIDropDownMenu(
+                            options_list=["left", "right"],
+                            starting_option="left",
+                            relative_rect=pygame.Rect(295, 520, 70, 30),
+                            manager=manager_edit,
+                        )
+                        mc_starting_xy_label.set_text("Starting x")
+                        mc_ending_xy_label.set_text("Ending x")
+                    elif event.text == "vertical":
+                        mc_direction_dropdown.kill() 
+                        mc_direction_dropdown = pygame_gui.elements.UIDropDownMenu(
+                            options_list=["up", "down"],
+                            starting_option="up",
+                            relative_rect=pygame.Rect(295, 520, 70, 30),
+                            manager=manager_edit,
+                        )
+                        mc_starting_xy_label.set_text("Starting y")
+                        mc_ending_xy_label.set_text("Ending y")
+                    mc_orientation = event.text
+                if event.ui_element == mc_direction_dropdown:
+                    mc_direction = event.text
             
             # Detect button clicks
             if event.type == pygame_gui.UI_BUTTON_PRESSED:
@@ -1294,14 +1485,8 @@ while running:
                     playercoin_y_entry.hide()
                     playercoin_save_button.hide()
 
-                if event.ui_element == save_button:
-                    game_info = copy.deepcopy(new_game_info)
-                    # NOTE DO MORE (idk make it change the JSON file it's attached to!)
                 if event.ui_element == run_button:
                     game_info = copy.deepcopy(new_game_info)
-
-                    # might turn this into a function or something. but at the same time there are so many... variables. I want to reorganize it sometime to make it a lot simpler.
-                    # potentially I'll put all these variables into a single dictionary.
                     active_screen = change_screen("edit", "play", active_screen)
 
                     # Gotta load some other dictionaries before actually loading the game
@@ -1401,87 +1586,77 @@ while running:
                     exit_platforms_button.hide()
 
 
-
-
                 if event.ui_element == stationary_platform_button:
-                    show_createpanel = create_object()
+                    show_scpanel = sc_create_object()
                     creating_object = "stationary_platform_button"
-                    sc_title.set_text("New Stationary Platform") # bruh this
+                    creator_title.set_text("New Stationary Platform")
                 
                 if event.ui_element == bouncy_platform_button:
-                    show_createpanel = create_object()
+                    show_scpanel = sc_create_object()
                     creating_object = "bouncy_platform_button"
-                    sc_title.set_text("New Bouncy Platform")
+                    creator_title.set_text("New Bouncy Platform")
                 
                 if event.ui_element == stationary_lava_button:
-                    show_createpanel = create_object()
+                    show_scpanel = sc_create_object()
                     creating_object = "stationary_lava_button"
-                    sc_title.set_text("New Lava Platform")
+                    creator_title.set_text("New Lava Platform")
                 
                 if event.ui_element == jumpboost_button:
-                    show_createpanel = create_object()
+                    show_scpanel = sc_create_object()
                     creating_object = "jumpboost_button"
-                    sc_title.set_text("New Jumpboost Powerup")
+                    creator_title.set_text("New Jumpboost Powerup")
                 
                 if event.ui_element == speedboost_button:
-                    show_createpanel = create_object()
+                    show_scpanel = sc_create_object()
                     creating_object = "speedboost_button"
-                    sc_title.set_text("New Speedboost Powerup")
-                
-                
-                
-                if event.ui_element == sc_create_button: 
+                    creator_title.set_text("New Speedboost Powerup")
 
-                    # NOTE: might have to change the ["1"] to a variable that tracks the currently editing level of the editor
-                    # Gotta add a ton of error messages too
-                    # gotta check what the true object is: normal, lava, powerup, etc
-                        #- Question is how?
-                        # 
-                    # have to add error messages for same-named things idk
+                if event.ui_element == moving_platform_button:
+                    show_mcpanel = mc_create_object()
 
-                    # now, I might just work:
-                    # on a save button (to save the new_game_info to the game_info)
-                    # on a run button (loads the play screen)
-                    # need to add default player and coin thing + add player/coin editing
-                    # on a pygame-to-json converter (export button)
+                    creating_object = "moving_platform_button"
+                    creator_title.set_text("New Moving Platform")
+
+                if event.ui_element == moving_lava_button:
+                    show_mcpanel = mc_create_object()
+
+                    creating_object = "moving_lava_button" 
+                    creator_title.set_text("New Moving Lava")
+
+                
                     
-                    no_creator_error = True
-                    object_name = sc_name_entry.get_text()
-                    if object_name.strip() == "":
-                        print('dum error')
-                        no_creator_error = False
-                    object_x = sc_x_entry.get_text()
-
-                    if object_name.strip() == "":
-                        print('dum error')
-                        no_creator_error = False
-
-                    object_y = sc_y_entry.get_text()
-                    if object_name.strip() == "":
-                        print('dum error')
-                        no_creator_error = False
-
-                    object_length = sc_length_entry.get_text()
-                    if object_name.strip() == "":
-                        print('dum error')
-                        no_creator_error = False
-
-                    object_height = sc_height_entry.get_text()
-                    if object_name.strip() == "":
-                        print('dum error')
-                        no_creator_error = False
-
-                    if no_creator_error:
+                if event.ui_element == sc_create_button: 
+                    creator_error, object_name, object_x, object_y, object_length, object_height = check_sc_error(creator_error)
+                    if not creator_error:
                         if creating_object == "stationary_platform_button":
-                            new_game_info["levels"]["1"]["normal"][object_name] = pygame.Rect(float(object_x), float(object_y), float(object_length), float(object_height))
+                            new_game_info["levels"]["1"]["normal"][object_name] = pygame.Rect(object_x, object_y, object_length, object_height)
                         if creating_object == "bouncy_platform_button":
-                            new_game_info["levels"]["1"]["bouncy"][object_name] = pygame.Rect(float(object_x), float(object_y), float(object_length), float(object_height))
+                            new_game_info["levels"]["1"]["bouncy"][object_name] = pygame.Rect(object_x, object_y, object_length, object_height)
                         if creating_object == "stationary_lava_button":
-                            new_game_info["levels"]["1"]["lava"][object_name] = pygame.Rect(float(object_x), float(object_y), float(object_length), float(object_height))
+                            new_game_info["levels"]["1"]["lava"][object_name] = pygame.Rect(object_x, object_y, object_length, object_height)
                         if creating_object == "jumpboost_button":
-                            new_game_info["levels"]["1"]["powerups"][object_name] = [pygame.Rect(float(object_x), float(object_y), float(object_length), float(object_height)), "jumpboost"]
+                            new_game_info["levels"]["1"]["powerups"][object_name] = [pygame.Rect(object_x, object_y, object_length, object_height), "jumpboost"]
                         if creating_object == "speedboost_button":
-                            new_game_info["levels"]["1"]["powerups"][object_name] = [pygame.Rect(float(object_x), float(object_y), float(object_length), float(object_height)), "speedboost"]
+                            new_game_info["levels"]["1"]["powerups"][object_name] = [pygame.Rect(object_x, object_y, object_length, object_height), "speedboost"]
+
+                if event.ui_element == mc_create_button:
+                    creator_error, object_name, object_x, object_y, object_length, object_height = check_sc_error(creator_error)
+                    creator_error, object_speed, starting_xy, ending_xy = check_mc_error(creator_error)
+
+                    if not creator_error:
+                        object_orientation = mc_orientation
+                        object_direction = mc_direction
+                        if creating_object == "moving_platform_button":
+                            new_game_info["levels"]["1"]["moving"][object_name] = []
+                            new_game_info["levels"]["1"]["moving"][object_name].append(pygame.Rect(object_x, object_y, object_length, object_height))
+                            new_game_info["levels"]["1"]["moving"][object_name].append([object_speed, starting_xy, ending_xy, object_direction, object_orientation])
+                        elif creating_object == "moving_lava_button":
+                            new_game_info["levels"]["1"]["moving_lava"][object_name] = []
+                            new_game_info["levels"]["1"]["moving_lava"][object_name].append(pygame.Rect(object_x, object_y, object_length, object_height))
+                            new_game_info["levels"]["1"]["moving_lava"][object_name].append([object_speed, starting_xy, ending_xy, object_direction, object_orientation])
+                        new_game_info["levels"]["1"]["og"][object_name] = []
+                        new_game_info["levels"]["1"]["og"][object_name].append(pygame.Rect(object_x, object_y, object_length, object_height))
+                        new_game_info["levels"]["1"]["og"][object_name].append([object_speed, starting_xy, ending_xy, object_direction, object_orientation])
 
         # Handling exiting the game
             if event.type == pygame.QUIT:
@@ -1698,6 +1873,13 @@ while running:
 
     if active_screen["play"]:
         screen.fill(colours["navy_blue"]) # default background
+
+        """
+        for object_name in game_info["levels"]["1"]["og"]:
+            print(f"OG: {game_info["levels"]["1"]["og"][object_name]}")
+        for object_name in game_info["levels"]["1"]["moving"]:
+            print(f"MM: {game_info["levels"]["1"]["moving"][object_name]}")
+        """
 
         for i in range(1, len(active_level) + 1):
             if active_level[str(i)]:
