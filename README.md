@@ -14,10 +14,12 @@ At this point, a full game-creating-tool hasn't been added yet. To test out prog
   - [x] Re-implementation of game engine from ParkourPro
   - [x] Free-standing game running
   - [x] JSON structure drafted
+- [ ] **v0.2 - Working Towards Foundation**
+  - [x] 'Create Game' and 'Edit Game' screens added and functional
+  - [x] Rough interface for game creator tools
+  - [x] Pygame-to-Json converter and ability to export games
+  - [x] Convenient Preview screen
 - [ ] **v1.0 - Full Foundation**
-  - [x] Pygame-to-JSON converter
-  - [x] Ability to export games
-  - [x] Convenient Preview Screen
   - [ ] UI to create, edit, and customize platforms
     - [ ] Creating platforms
       - [x] Creating stationary platforms
@@ -31,7 +33,9 @@ At this point, a full game-creating-tool hasn't been added yet. To test out prog
     - [ ] Customizing platforms
       - [ ] Editing colour or extra properties of all platforms
     - [ ] Selecting platforms
-  - [ ] Adding new levels
+- [ ] **v2.0 - Polished Interface and Advanced Features**
+  - [ ] Cleaner editor interface
+  - [ ] Ability to add new levels
     
 
 More will be planned out in the future.
