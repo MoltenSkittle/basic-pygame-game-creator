@@ -12,8 +12,8 @@ from tkinter import filedialog
 ROADMAP:
 
 Goals for today
-- Make clicking 'create' make the creating panel disappear
 - Start working on scroller platforms
+    - Might not add scroller platforms because I'm bored of it.
 
 Additions to add soon
 - Object IDs MUST become a priority soon because my game editor has to rely on a way to distinguish two types of enemies (two buttons) while they're part of the same dictionary (enemies)
@@ -637,65 +637,105 @@ def mc_create_object():
     return show_mcpanel
 
 def check_sc_error(creator_error):
+    creator_error = False
     object_name = sc_name_entry.get_text()
     if object_name.strip() == "":
-        print('dum error')
+        error_creating_label.show()
         creator_error = True
 
     object_x = sc_x_entry.get_text()
-    if object_x.strip() == "":
-        print('dum error')
-        creator_error = True
-    else:
+    try:
         object_x = float(object_x)
+    except ValueError:
+        error_creating_label.show()
+        creator_error = True
+
 
     object_y = sc_y_entry.get_text()
-    if object_y.strip() == "":
-        print('dum error')
-        creator_error = True
-    else:
+    try:
         object_y = float(object_y)
+    except ValueError:
+        error_creating_label.show()
+        creator_error = True
 
     object_length = sc_length_entry.get_text()
-    if object_length.strip() == "":
-        print('dum error')
-        creator_error = True
-    else:
+    try:
         object_length = float(object_length)
+    except ValueError:
+        error_creating_label.show()
+        creator_error = True
 
     object_height = sc_height_entry.get_text()
-    if object_height.strip() == "":
-        print('dum error')
-        creator_error = True
-    else:
+    try:
         object_height = float(object_height)
+    except ValueError:
+        error_creating_label.show()
+        creator_error = True
+
+    if not creator_error:
+        error_creating_label.hide()
 
     return creator_error, object_name, object_x, object_y, object_length, object_height
 
 def check_mc_error(creator_error):
 
     object_speed = mc_speed_entry.get_text()
-    if object_speed.strip() == "":
-        print('dum error')
-        creator_error = True
-    else:
+    try:
         object_speed = float(object_speed)
+    except ValueError:
+        error_creating_label.show()
+        creator_error = True
 
     starting_xy = mc_starting_xy_entry.get_text()
-    if starting_xy.strip() == "":
-        print('dum error')
-        creator_error = True
-    else:
+    try:
         starting_xy = float(starting_xy)
+    except ValueError:
+        error_creating_label.show()
+        creator_error = True
 
     ending_xy = mc_ending_xy_entry.get_text()
-    if ending_xy.strip() == "":
-        print('dum error')
-        creator_error = True
-    else:
+    try:
         ending_xy = float(ending_xy)
+    except ValueError:
+        error_creating_label.show()
+        creator_error = True
+
+    # We don't check creator error here because hiding the creator error could disregard the errors in the sc part of the panel
 
     return creator_error, object_speed, starting_xy, ending_xy
+
+def hide_sc_panel():
+    sc_name_label.hide()
+    sc_name_entry.hide()
+    sc_coordinates_label.hide()
+    sc_x_label.hide()
+    sc_x_entry.hide()
+    sc_y_label.hide()
+    sc_y_entry.hide()
+    sc_length_label.hide()
+    sc_length_entry.hide()
+    sc_height_label.hide()
+    sc_height_entry.hide()
+    sc_create_button.hide()
+    creator_title.hide()
+    show_scpanel = False
+    return show_scpanel
+
+def hide_mc_panel():
+    mc_speed_label.hide()
+    mc_speed_entry.hide()
+    mc_orientation_label.hide()
+    mc_orientation_dropdown.hide()
+    mc_direction_label.hide()
+    mc_direction_dropdown.hide()
+    mc_starting_xy_label.hide()
+    mc_starting_xy_entry.hide()
+    mc_ending_xy_label.hide()
+    mc_ending_xy_entry.hide()
+    creator_title.hide()
+    mc_create_button.hide()
+    show_mcpanel = False
+    return show_mcpanel
 
 game_width = 1080
 game_height = 720
@@ -871,6 +911,7 @@ export_button = pygame_gui.elements.UIButton(
 
 
 
+
 playercoin_panel = pygame.Rect(260, 75, 200, 120)
 show_playerpanel = False
 show_coinpanel = False
@@ -936,12 +977,14 @@ moving_platform_button = pygame_gui.elements.UIButton(
     manager=manager_edit,
     visible=False,
 )
+"""
 scrolling_platform_button = pygame_gui.elements.UIButton(
     relative_rect=pygame.Rect(100, 175, 100, 50),
     text="Scrolling",
     manager=manager_edit,
     visible=False,
 )
+"""
 
 
 lava_section = pygame_gui.elements.UILabel(
@@ -962,13 +1005,14 @@ moving_lava_button = pygame_gui.elements.UIButton(
     manager=manager_edit,
     visible=False,
 )
+"""
 scrolling_lava_button = pygame_gui.elements.UIButton(
     relative_rect=pygame.Rect(0, 325, 100, 50),
     text="Scrolling",
     manager=manager_edit,
     visible=False,
 )
-
+"""
 
 powerups_section = pygame_gui.elements.UILabel(
     relative_rect=pygame.Rect(25, 400, 150, 25),
@@ -989,7 +1033,7 @@ speedboost_button = pygame_gui.elements.UIButton(
     visible=False,
 )
 
-
+"""
 enemies_section = pygame_gui.elements.UILabel(
     relative_rect=pygame.Rect(25, 500, 150, 25),
     text="Enemies",
@@ -1026,10 +1070,17 @@ bosst2_enemy_button = pygame_gui.elements.UIButton(
     manager=manager_edit,
     visible=False,
 )
+"""
 
+error_creating_label = pygame_gui.elements.UILabel(
+    relative_rect=pygame.Rect(210, 180, 160, 30),
+    text="Error Creating Platform",
+    manager=manager_edit,
+    visible=False,
+)
 
 creator_error = False
-sc_panel = pygame.Rect(200, 200, 200, 300)
+sc_panel = pygame.Rect(200, 180, 200, 320)
 show_scpanel = False
 
 # NOTE sc stands for 'stationary-creator'
@@ -1122,7 +1173,7 @@ enemies_creator_title = pygame_gui.elements.UILabel(
 """
 
 
-mc_panel = pygame.Rect(200, 200, 200, 500)
+mc_panel = pygame.Rect(200, 180, 200, 520)
 show_mcpanel = False
 
 # NOTE mc stands for 'moving-creator'
@@ -1539,23 +1590,25 @@ while running:
                     stationary_platform_button.show()
                     bouncy_platform_button.show()
                     moving_platform_button.show()
-                    scrolling_platform_button.show()
+                    "scrolling_platform_button.show()"
 
                     lava_section.show()
                     stationary_lava_button.show()
                     moving_lava_button.show()
-                    scrolling_lava_button.show()
+                    "scrolling_lava_button.show()"
 
                     powerups_section.show()
                     speedboost_button.show()
                     jumpboost_button.show()
 
+                    """
                     enemies_section.show()
                     normal_enemy_button.show()
                     jumping_enemy_button.show()
                     ambush_enemy_button.show()
                     bosst1_enemy_button.show()
                     bosst2_enemy_button.show()
+                    """
 
                     exit_platforms_button.show()
                 if event.ui_element == exit_platforms_button:
@@ -1565,23 +1618,25 @@ while running:
                     stationary_platform_button.hide()
                     bouncy_platform_button.hide()
                     moving_platform_button.hide()
-                    scrolling_platform_button.hide()
+                    "scrolling_platform_button.hide()"
 
                     lava_section.hide()
                     stationary_lava_button.hide()
                     moving_lava_button.hide()
-                    scrolling_lava_button.hide()
+                    "scrolling_lava_button.hide()"
 
                     powerups_section.hide()
                     speedboost_button.hide()
                     jumpboost_button.hide()
 
+                    """
                     enemies_section.hide()
                     normal_enemy_button.hide()
                     jumping_enemy_button.hide()
                     ambush_enemy_button.hide()
                     bosst1_enemy_button.hide()
                     bosst2_enemy_button.hide()
+                    """
 
                     exit_platforms_button.hide()
 
@@ -1622,8 +1677,6 @@ while running:
 
                     creating_object = "moving_lava_button" 
                     creator_title.set_text("New Moving Lava")
-
-                
                     
                 if event.ui_element == sc_create_button: 
                     creator_error, object_name, object_x, object_y, object_length, object_height = check_sc_error(creator_error)
@@ -1638,6 +1691,7 @@ while running:
                             new_game_info["levels"]["1"]["powerups"][object_name] = [pygame.Rect(object_x, object_y, object_length, object_height), "jumpboost"]
                         if creating_object == "speedboost_button":
                             new_game_info["levels"]["1"]["powerups"][object_name] = [pygame.Rect(object_x, object_y, object_length, object_height), "speedboost"]
+                        show_scpanel = hide_sc_panel()
 
                 if event.ui_element == mc_create_button:
                     creator_error, object_name, object_x, object_y, object_length, object_height = check_sc_error(creator_error)
@@ -1657,6 +1711,8 @@ while running:
                         new_game_info["levels"]["1"]["og"][object_name] = []
                         new_game_info["levels"]["1"]["og"][object_name].append(pygame.Rect(object_x, object_y, object_length, object_height))
                         new_game_info["levels"]["1"]["og"][object_name].append([object_speed, starting_xy, ending_xy, object_direction, object_orientation])
+                        show_scpanel = hide_sc_panel()
+                        show_mcpanel = hide_mc_panel()
 
         # Handling exiting the game
             if event.type == pygame.QUIT:
@@ -1873,13 +1929,6 @@ while running:
 
     if active_screen["play"]:
         screen.fill(colours["navy_blue"]) # default background
-
-        """
-        for object_name in game_info["levels"]["1"]["og"]:
-            print(f"OG: {game_info["levels"]["1"]["og"][object_name]}")
-        for object_name in game_info["levels"]["1"]["moving"]:
-            print(f"MM: {game_info["levels"]["1"]["moving"][object_name]}")
-        """
 
         for i in range(1, len(active_level) + 1):
             if active_level[str(i)]:
