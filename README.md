@@ -15,9 +15,22 @@ At this point, a full game-creating-tool hasn't been added yet. To test out prog
   - [x] Free-standing game running
   - [x] JSON structure drafted
 - [ ] **v1.0 - Full Foundation**
-  - [ ] Pygame-to-JSON converter
+  - [x] Pygame-to-JSON converter
+  - [x] Ability to export games
   - [ ] UI to select, create, and customize platforms
-  - [ ] Ability to save games
+    - [ ] Creating platforms
+      - [x] Creating stationary platforms
+      - [x] Creating moving platforms
+      - [x] Creating powerups
+      - [ ] Creating scrolling platforms
+      - [ ] Creating enemies
+    - [ ] Customizing platforms
+      - [x] Editing location of coin & player
+      - [ ] Editing location, colour, or extra properties of all other platforms
+    - [ ] Selecting platforms
+  - [ ] Adding new levels
+  - [ ] Assisting Preview Screen
+    
 
 More will be planned out in the future.
 
