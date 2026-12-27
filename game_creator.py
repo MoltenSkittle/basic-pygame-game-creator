@@ -11,28 +11,17 @@ from tkinter import filedialog
 """
 ROADMAP:
 
-Goals for today
-- Start working on scroller platforms
-    - Might not add scroller platforms because I'm bored of it.
-
 Additions to add soon
+- A game preview screen
 - Object IDs MUST become a priority soon because my game editor has to rely on a way to distinguish two types of enemies (two buttons) while they're part of the same dictionary (enemies)
 - Functionality to rest of object buttons
-- Error handling and UI fixes
-    - Blank/incorrect type for the entries
-    - Repeat platform names
-- Add a way to remember previous screens
-- Sample games from prior ParkourPro levels
-- Reset the CREATE screen after like clicking on it
-- Perhaps think of a better name for 'scrolling' platforms
-- Might have to change the ["1"] to a variable that tracks the currently editing level of the editor
-- Make save screen do more
 
 Additions for later
+- Might have to change the ["1"] to a variable that tracks the currently editing level of the editor, this comes with what level is currently being played.
 - Edit existing platforms
-- A game preview screen
-- Add colour and IDs to each platform (to make platforms able to have the same name)
-- More levels
+- Add colour to each platform (to make platforms able to have the same name)
+- Add a way to remember previous screens
+- Sample games from prior ParkourPro levels
 - Organize existing variables related to game state so that it's more organized.
 
 
@@ -866,8 +855,10 @@ slider = pygame_gui.elements.UIHorizontalSlider(
 
 # Edit Screen
 
-
 manager_edit = pygame_gui.UIManager((1080, 720))
+
+PREVIEW_SCALE = 0.592592593
+preview_panel = pygame.Rect(420, 100, 640, 426.66) # note that it has to be proportional to 1080x720.
 
 platforms_panel = pygame.Rect(0, 100, 200, 620)
 show_platformspanel = False
@@ -883,7 +874,7 @@ add_platform_button = pygame_gui.elements.UIButton(
     manager=manager_edit,
 )
 exit_platforms_button = pygame_gui.elements.UIButton(
-    relative_rect=pygame.Rect(200, 100, 30, 30),
+    relative_rect=pygame.Rect(0, 70, 30, 30),
     text="x",
     manager=manager_edit,
     visible=False,
@@ -912,40 +903,40 @@ export_button = pygame_gui.elements.UIButton(
 
 
 
-playercoin_panel = pygame.Rect(260, 75, 200, 120)
+playercoin_panel = pygame.Rect(210, 55, 200, 120)
 show_playerpanel = False
 show_coinpanel = False
 
 playercoin_title = pygame_gui.elements.UILabel(
-    relative_rect=pygame.Rect(270, 80, 100, 30),
+    relative_rect=pygame.Rect(220, 60, 100, 30),
     text="Editing []",
     manager=manager_edit,
     visible=False,
 )
 playercoin_x_label = pygame_gui.elements.UILabel(
-    relative_rect=pygame.Rect(270, 100, 100, 30),
+    relative_rect=pygame.Rect(220, 80, 100, 30),
     text="X-coordinate:",
     manager=manager_edit,
     visible=False,
 )
 playercoin_x_entry = pygame_gui.elements.UITextEntryLine(
-    relative_rect=pygame.Rect(380, 100, 70, 30),
+    relative_rect=pygame.Rect(330, 80, 70, 30),
     manager=manager_edit,
     visible=False,
 )
 playercoin_y_label = pygame_gui.elements.UILabel(
-    relative_rect=pygame.Rect(270, 130, 100, 30),
+    relative_rect=pygame.Rect(220, 110, 100, 30),
     text="Y-coordinate:",
     manager=manager_edit,
     visible=False,
 )
 playercoin_y_entry = pygame_gui.elements.UITextEntryLine(
-    relative_rect=pygame.Rect(380, 130, 70, 30),
+    relative_rect=pygame.Rect(330, 110, 70, 30),
     manager=manager_edit,
     visible=False,
 )
 playercoin_save_button = pygame_gui.elements.UIButton(
-    relative_rect=pygame.Rect(300, 160, 50, 30),
+    relative_rect=pygame.Rect(250, 140, 50, 30),
     text="Save",
     manager=manager_edit,
     visible=False,
@@ -1247,10 +1238,6 @@ mc_create_button = pygame_gui.elements.UIButton(
     visible=False,
 )
 
-"""
-Min/max might require more function because they rely on orientation. yea bro how? how do I add the func?
-Btw gotta be smart with later additions like scrolling or enemies.
-"""
 
 scrolling_creator_title = pygame_gui.elements.UILabel(
     relative_rect=pygame.Rect(200, 200, 200, 100),
@@ -1400,6 +1387,31 @@ while running:
                                     }
                                 }
                             }
+                        preview_dict = {
+                            "game_name": game_name,
+                            "game_id": game_id,
+                            "8fd415a027d03cf6828ef1c997dbda14972445a210545af64d2d142c6eaa2dad": True,
+                            "levels": {
+                                "1": {
+                                    "normal": {},
+                                    "bouncy": {},
+                                    "moving": {},
+                                    "moving_lava": {},
+                                    "lava": {},
+                                    "og": {},
+                                    "player": pygame.Rect(120 * PREVIEW_SCALE + 420, 120 * PREVIEW_SCALE + 100, 18 * PREVIEW_SCALE, 18 * PREVIEW_SCALE),
+                                    "og_player": pygame.Rect(120 * PREVIEW_SCALE + 420, 120 * PREVIEW_SCALE + 100, 18 * PREVIEW_SCALE, 18 * PREVIEW_SCALE),
+                                    "coin_hitbox": pygame.Rect(920 * PREVIEW_SCALE + 420, 680 * PREVIEW_SCALE + 100, 14.4 * PREVIEW_SCALE, 14.4 * PREVIEW_SCALE),
+                                    "coin_graphic": [927.2 * PREVIEW_SCALE + 420, 687.2 * PREVIEW_SCALE + 100],
+                                    "powerups": {},
+                                    "enemies": {},
+                                    "og_enemies": {},
+                                    "scroller_platforms": {},
+                                    "lava_scroller_platforms": {},
+                                    "og_scroller_platforms": {}
+                                    }
+                                }
+                            }
                         
                         active_screen = change_screen("create", "edit", active_screen)
                         show_emptygamename_error = False
@@ -1417,6 +1429,62 @@ while running:
 
     if active_screen["edit"]:
         screen.fill(colours["skyblue"]) # background
+
+        pygame.draw.rect(screen, colours["navy_blue"], preview_panel)
+
+        
+        platforms = preview_dict["levels"]["1"]["normal"]
+        bouncy_platforms = preview_dict["levels"]["1"]["bouncy"]
+        moving_platforms = preview_dict["levels"]["1"]["moving"]
+        og_platforms = preview_dict["levels"]["1"]["og"].copy()
+        player = preview_dict["levels"]["1"]["player"]
+        coin_hitbox = preview_dict["levels"]["1"]["coin_hitbox"]
+        coin_graphic = preview_dict["levels"]["1"]["coin_graphic"]
+        lava_platforms = preview_dict["levels"]["1"]["lava"].copy()
+        moving_lava_platforms = preview_dict["levels"]["1"]["moving_lava"]
+        powerups = preview_dict["levels"]["1"]["powerups"]
+        enemies = preview_dict["levels"]["1"]["enemies"]
+        og_enemies = preview_dict["levels"]["1"]["og_enemies"]
+        scroller_platforms = preview_dict["levels"]["1"]["scroller_platforms"]
+        lava_scroller_platforms = preview_dict["levels"]["1"]["lava_scroller_platforms"]
+        og_scroller_platforms = preview_dict["levels"]["1"]["og_scroller_platforms"]
+
+         # gotta modify their coords after
+        for platform in platforms:
+            pygame.draw.rect(screen, colours["orange_brown"], platforms[platform])
+        for lava in lava_platforms:
+            pygame.draw.rect(screen, colours["lava"], lava_platforms[lava])
+        for platform in bouncy_platforms:
+            pygame.draw.rect(screen, colours["golden_yellow"], bouncy_platforms[platform])
+        for platform in moving_platforms:
+            pygame.draw.rect(screen, colours["orange_brown"], moving_platforms[platform][0])
+            
+            if moving_platforms[platform][1][4] == "horizontal":
+                moving_platforms[platform][0], moving_platforms[platform][1][3] = hz_moving_platforms(moving_platforms[platform][0], moving_platforms[platform][1][0], moving_platforms[platform][1][1], moving_platforms[platform][1][2], moving_platforms[platform][1][3])
+            
+            if moving_platforms[platform][1][4] == "vertical":
+                moving_platforms[platform][0], moving_platforms[platform][1][3] = vt_moving_platforms(moving_platforms[platform][0], moving_platforms[platform][1][0], moving_platforms[platform][1][1], moving_platforms[platform][1][2], moving_platforms[platform][1][3])
+        
+        for platform in moving_lava_platforms:
+            pygame.draw.rect(screen, colours["lava_colour"], moving_lava_platforms[platform][0])
+            
+            if moving_lava_platforms[platform][1][4] == "horizontal":
+                moving_lava_platforms[platform][0], moving_lava_platforms[platform][1][3] = hz_moving_platforms(moving_lava_platforms[platform][0], moving_lava_platforms[platform][1][0], moving_lava_platforms[platform][1][1], moving_lava_platforms[platform][1][2], moving_lava_platforms[platform][1][3])
+            
+            if moving_lava_platforms[platform][1][4] == "vertical":
+                moving_lava_platforms[platform][0], moving_lava_platforms[platform][1][3] = vt_moving_platforms(moving_lava_platforms[platform][0], moving_lava_platforms[platform][1][0], moving_lava_platforms[platform][1][1], moving_lava_platforms[platform][1][2], moving_lava_platforms[platform][1][3])
+
+        for colour in active_skin:
+            if active_skin[colour]:
+                pygame.draw.rect(screen, colours[colour], player)
+        pygame.draw.circle(screen, colours["golden_yellow"], coin_graphic, 7.2)
+
+        for powerup in powerups:
+            if powerups[powerup][1] == "speedboost":
+                pygame.draw.rect(screen, colours["orange"], powerups[powerup][0])
+            elif powerups[powerup][1] == "jumpboost":
+                pygame.draw.rect(screen, colours["lime_green"], powerups[powerup][0])
+
 
         if show_platformspanel:
             pygame.draw.rect(screen, colours["dark_navy"], platforms_panel)
@@ -1693,6 +1761,16 @@ while running:
                             new_game_info["levels"]["1"]["powerups"][object_name] = [pygame.Rect(object_x, object_y, object_length, object_height), "speedboost"]
                         show_scpanel = hide_sc_panel()
 
+                        ### STILL IN DEVELOPMENT
+                        """
+                        def create_preview_dict(new_game_info):
+                            preview_dict = copy.deepcopy(new_game_info)
+                            for platform in new_game_info["levels"]["1"]["normal"]:
+                                preview_dict["levels"]["1"]["normal"][platform] = []
+                                for coordinate in new_game_info["levels"]["1"]["normal"][platform]:
+                                    preview_dict["levels"]["1"]["normal"][platform] = [pygame.Rect(coordinate)]
+                        """
+
                 if event.ui_element == mc_create_button:
                     creator_error, object_name, object_x, object_y, object_length, object_height = check_sc_error(creator_error)
                     creator_error, object_speed, starting_xy, ending_xy = check_mc_error(creator_error)
@@ -1713,6 +1791,10 @@ while running:
                         new_game_info["levels"]["1"]["og"][object_name].append([object_speed, starting_xy, ending_xy, object_direction, object_orientation])
                         show_scpanel = hide_sc_panel()
                         show_mcpanel = hide_mc_panel()
+                        ### STILL IN DEVELOPMENT
+                        """
+                        preview_dict = copy.deepcopy(new_game_info)
+                        """
 
         # Handling exiting the game
             if event.type == pygame.QUIT:
