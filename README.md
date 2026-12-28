@@ -14,7 +14,7 @@ At https://github.com/MoltenSkittle/basic-pygame-game-creator/releases/tag/v0.2-
 5. You can test out your little game by clicking 'Run' in the top navigation bar. If you ever want to return to the editor screen from the game, press pause, quit, and 'Edit Game'.
 6. The game doesn't save on its own! Export your newly created game by clicking 'Export' on the game editor navigation bar. This will prompt you to save a new `.json` file containing all of your game's information. If you ever wish to load it in again, head back to the main screen and click 'Load Game,' then select your `.json` file.
 
-# Platforms Information
+## Platforms Information
 - Platforms --> Stationary: Unmoving, collideable, neutral platform that can be set to have a specific length, height, and be placed at specific coordinate.
 - Platforms --> Bouncy: Unmoving, collideable, bouncy plat with the same properties as the stationary platform, but in addition, when the player comes in contact with this platform, they get a single decent jump boost into the air.
 - Platforms --> Moving: Moving, collideable, neutral platform that has the same properties as the stationary platform but it moves, requiring additional parameters.
@@ -30,7 +30,7 @@ At https://github.com/MoltenSkittle/basic-pygame-game-creator/releases/tag/v0.2-
 - Powerups --> Jump Boost: Unmoving, uncollideble, neutral platform that has the shape properties of stationary platforms. When the player comes in contact with / goes through this area, they are granted a jump boost strength of 1.5x for 5 seconds. Note that this doesn't mean the player will jump 1.5x higher, they will jump ~2.192 times higher. (might be tweaked in the future).
 - Powerups --> Speed Boost: Unmoving, uncollideable, neutral platform that has the shape properties of stationary platforms. When the player comes in contact with / goes through this area, they are granted a speed boost 2x for 5 seconds. 
 
-# Known Bugs and Gaps
+## Known Bugs and Gaps
 - Deleting platforms isn't a thing yet.
 - Editing current platforms hasn't been formalized, meaning while creating a new game is possible, it's hard to actually edit one.
 - When creating a platform whose coordinates or length stretches past the screen resolution (1080 x 720), the previewed-platform will overflow outside the preview screen.
