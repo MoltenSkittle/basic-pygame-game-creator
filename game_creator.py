@@ -11,10 +11,20 @@ from tkinter import filedialog
 """
 ROADMAP:
 
-Additions to add soon
-- A game preview screen
-- Object IDs MUST become a priority soon because my game editor has to rely on a way to distinguish two types of enemies (two buttons) while they're part of the same dictionary (enemies)
+BUGS AND GAPS:
+- Moving platforms go faster one way than the other.
+
+- When creating a platform whose coordinates or length stretches past the screen resolution (1080 x 720), the previewed-platform will overflow outside the preview screen.
+
+- Under are ID errors (need to add IDs)
+- Creating a new platform with the same name as the old one will rewrite the old platform, only when both platforms are of the same type (e.g. you replace one bouncy platform with another)
+- Creating a moving platform with the same name as a lava moving platform will raise an error (or overwrite the previous platform); this will be fixed soon.
+
+
 - Functionality to rest of object buttons
+
+- Deleting platforms isn't a thing yet.
+- Editing current platforms hasn't been formalized, meaning while creating a new game is possible, it's hard to actually edit one.
 
 Additions for later
 - Might have to change the ["1"] to a variable that tracks the currently editing level of the editor, this comes with what level is currently being played.
@@ -320,11 +330,8 @@ def convert_to_game(data, for_preview):
             for raw_lava_platform in data["levels"][level]["lava"]:
                 lava_platform = pygame.Rect(data["levels"][level]["lava"][raw_lava_platform][0] * PREVIEW_SCALE + 420, data["levels"][level]["lava"][raw_lava_platform][1] * PREVIEW_SCALE + 100, data["levels"][level]["lava"][raw_lava_platform][2] * PREVIEW_SCALE, data["levels"][level]["lava"][raw_lava_platform][3] * PREVIEW_SCALE)
                 game_info["levels"][level]["lava"][raw_lava_platform] = lava_platform
-
             game_info["levels"][level]["player"] = pygame.Rect(data["levels"][level]["player"][0] * PREVIEW_SCALE + 420, data["levels"][level]["player"][1] * PREVIEW_SCALE + 100, data["levels"][level]["player"][2] * PREVIEW_SCALE, data["levels"][level]["player"][3] * PREVIEW_SCALE)
-
             game_info["levels"][level]["og_player"] = pygame.Rect(data["levels"][level]["og_player"][0] * PREVIEW_SCALE + 420, data["levels"][level]["og_player"][1] * PREVIEW_SCALE + 100, data["levels"][level]["og_player"][2] * PREVIEW_SCALE, data["levels"][level]["og_player"][3] * PREVIEW_SCALE)
-
             game_info["levels"][level]["coin_hitbox"] = pygame.Rect(data["levels"][level]["coin_hitbox"][0] * PREVIEW_SCALE + 420, data["levels"][level]["coin_hitbox"][1] * PREVIEW_SCALE + 100, data["levels"][level]["coin_hitbox"][2] * PREVIEW_SCALE, data["levels"][level]["coin_hitbox"][3] * PREVIEW_SCALE)
 
             game_info["levels"][level]["coin_graphic"] = [data["levels"][level]["coin_graphic"][0] * PREVIEW_SCALE + 420, data["levels"][level]["coin_graphic"][1] * PREVIEW_SCALE + 100]
@@ -434,7 +441,6 @@ def convert_to_game(data, for_preview):
                 game_info["levels"][level]["lava"][raw_lava_platform] = lava_platform
 
             game_info["levels"][level]["player"] = pygame.Rect(data["levels"][level]["player"][0], data["levels"][level]["player"][1], data["levels"][level]["player"][2], data["levels"][level]["player"][3])
-
             game_info["levels"][level]["og_player"] = pygame.Rect(data["levels"][level]["og_player"][0], data["levels"][level]["og_player"][1], data["levels"][level]["og_player"][2], data["levels"][level]["og_player"][3])
 
             game_info["levels"][level]["coin_hitbox"] = pygame.Rect(data["levels"][level]["coin_hitbox"][0], data["levels"][level]["coin_hitbox"][1], data["levels"][level]["coin_hitbox"][2], data["levels"][level]["coin_hitbox"][3])
@@ -1698,18 +1704,24 @@ while running:
                         playercoin_y_label.hide()
                         playercoin_y_entry.hide()
                         playercoin_save_button.hide()
-                if event.ui_element == playercoin_save_button:
+
+                if event.ui_element == playercoin_save_button: # actually edits coin location
                     object_x = float(playercoin_x_entry.get_text())
                     object_y = float(playercoin_y_entry.get_text())
 
                     if show_playerpanel:
                         new_game_info["levels"]["1"]["player"] = pygame.Rect(float(object_x), float(object_y), 18, 18)
                         new_game_info["levels"]["1"]["og_player"] = pygame.Rect(float(object_x), float(object_y), 18, 18)
+                        preview_dict["levels"]["1"]["player"] = pygame.Rect(float(object_x) * PREVIEW_SCALE + 420, float(object_y) * PREVIEW_SCALE + 100, 18 * PREVIEW_SCALE, 18 * PREVIEW_SCALE)   
+                        preview_dict["levels"]["1"]["og_player"] = pygame.Rect(float(object_x) * PREVIEW_SCALE + 420, float(object_y) * PREVIEW_SCALE + 100, 18 * PREVIEW_SCALE, 18 * PREVIEW_SCALE)      
                         show_playerpanel = False
                     if show_coinpanel:
                         new_game_info["levels"]["1"]["coin_hitbox"] = pygame.Rect(float(object_x), float(object_y), 14.4, 14.4)
                         new_game_info["levels"]["1"]["coin_graphic"] = (float(object_x) + 7.2, float(object_y) + 7.2)
+                        preview_dict["levels"]["1"]["coin_hitbox"] = pygame.Rect(float(object_x) * PREVIEW_SCALE + 420, float(object_y) * PREVIEW_SCALE + 100, 14.4 * PREVIEW_SCALE, 14.4 * PREVIEW_SCALE)   
+                        preview_dict["levels"]["1"]["coin_graphic"] = ((float(object_x) + 7.2) * PREVIEW_SCALE + 420, (float(object_y) + 7.2) * PREVIEW_SCALE + 100)
                         show_coinpanel = False
+                        
                     
                     playercoin_title.hide()
                     playercoin_x_label.hide()
