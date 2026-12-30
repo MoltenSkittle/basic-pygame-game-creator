@@ -9,16 +9,11 @@ import tkinter as tk
 from tkinter import filedialog
 
 """
-ROADMAP:
+UNDERLYING GAME INFRASTRUCTURE FIXES
 
-BUGS AND GAPS:
-- Moving platforms go faster one way than the other.
-
-- When creating a platform whose coordinates or length stretches past the screen resolution (1080 x 720), the previewed-platform will overflow outside the preview screen.
-
-- Under are ID errors (need to add IDs)
-- Creating a new platform with the same name as the old one will rewrite the old platform, only when both platforms are of the same type (e.g. you replace one bouncy platform with another)
-- Creating a moving platform with the same name as a lava moving platform will raise an error (or overwrite the previous platform); this will be fixed soon.
+ - ID Errors (need to add IDs)
+    - Creating a new platform with the same name as the old one will rewrite the old platform, only when both platforms are of the same type (e.g. you replace one bouncy platform with another)
+    - Creating a moving platform with the same name as a lava moving platform will raise an error (or overwrite the previous platform); this will be fixed soon.
 
 
 - Functionality to rest of object buttons
@@ -36,12 +31,6 @@ Additions for later
 
 
 REFERENCES
-
-
-dropdown.change_options_list(
-    options_list,
-    starting_option
-)
 
 set_text_scale(scale: float, sub_chunk: TextLineChunkFTFont | None = None)
 
@@ -177,7 +166,7 @@ def reset_level(active_level, game_info, og_platforms, moving_platforms, moving_
         if platform in moving_platforms:
             moving_platforms[platform] = copy.deepcopy(og_platforms[platform])
         elif platform in moving_lava_platforms:
-            moving_lava_platforms[platform][0] = copy.deeocopy(og_platforms[platform][0])
+            moving_lava_platforms[platform][0] = copy.deepcopy(og_platforms[platform][0])
     for platform in og_scroller_platforms:
         if platform in scroller_platforms:
             scroller_platforms[platform][0] = og_scroller_platforms[platform][0].copy()
@@ -581,7 +570,7 @@ def convert_to_json(game_info):
                 data["levels"][level]["moving_lava"][platform][1].append(game_info["levels"][level]["moving_lava"][platform][1][i])
                 
         for platform in game_info["levels"][level]["og"]:
-            data["levels"][level]["moving"][platform] = [[], []]
+            data["levels"][level]["og"][platform] = [[], []]
             for i in range(4):
                 data["levels"][level]["og"][platform][0].append(game_info["levels"][level]["og"][platform][0][i])
             for i in range(5):
@@ -1578,13 +1567,13 @@ while running:
             pygame.draw.rect(screen, colours["golden_yellow"], bouncy_platforms[platform])
         for platform in moving_platforms:
             pygame.draw.rect(screen, colours["orange_brown"], moving_platforms[platform][0])
-            
+
             if moving_platforms[platform][1][4] == "horizontal":
                 moving_platforms[platform][0], moving_platforms[platform][1][3] = hz_moving_platforms(moving_platforms[platform][0], moving_platforms[platform][1][0], moving_platforms[platform][1][1], moving_platforms[platform][1][2], moving_platforms[platform][1][3])
-            
             if moving_platforms[platform][1][4] == "vertical":
                 moving_platforms[platform][0], moving_platforms[platform][1][3] = vt_moving_platforms(moving_platforms[platform][0], moving_platforms[platform][1][0], moving_platforms[platform][1][1], moving_platforms[platform][1][2], moving_platforms[platform][1][3])
-        
+
+
         for platform in moving_lava_platforms:
             pygame.draw.rect(screen, colours["lava"], moving_lava_platforms[platform][0])
             
@@ -1593,6 +1582,9 @@ while running:
             
             if moving_lava_platforms[platform][1][4] == "vertical":
                 moving_lava_platforms[platform][0], moving_lava_platforms[platform][1][3] = vt_moving_platforms(moving_lava_platforms[platform][0], moving_lava_platforms[platform][1][0], moving_lava_platforms[platform][1][1], moving_lava_platforms[platform][1][2], moving_lava_platforms[platform][1][3])
+
+
+
 
         for colour in active_skin:
             if active_skin[colour]:
@@ -1647,6 +1639,7 @@ while running:
                         )
                         mc_starting_xy_label.set_text("Starting x")
                         mc_ending_xy_label.set_text("Ending x")
+                        mc_direction = "left"
                     elif event.text == "vertical":
                         mc_direction_dropdown.kill() 
                         mc_direction_dropdown = pygame_gui.elements.UIDropDownMenu(
@@ -1657,6 +1650,7 @@ while running:
                         )
                         mc_starting_xy_label.set_text("Starting y")
                         mc_ending_xy_label.set_text("Ending y")
+                        mc_direction = "up"
                     mc_orientation = event.text
                 if event.ui_element == mc_direction_dropdown:
                     mc_direction = event.text
@@ -1908,9 +1902,9 @@ while running:
                             preview_dict["levels"]["1"]["moving"][object_name] = []
                             preview_dict["levels"]["1"]["moving"][object_name].append(pygame.Rect(object_x * PREVIEW_SCALE + 420, object_y * PREVIEW_SCALE + 100, object_length * PREVIEW_SCALE, object_height * PREVIEW_SCALE))
                             if object_orientation == "horizontal":
-                                preview_dict["levels"]["1"]["moving"][object_name].append([object_speed * PREVIEW_SCALE, starting_xy * PREVIEW_SCALE + 420, ending_xy * PREVIEW_SCALE + 420, object_direction, object_orientation])                            
+                                preview_dict["levels"]["1"]["moving"][object_name].append([object_speed, starting_xy * PREVIEW_SCALE + 420, ending_xy * PREVIEW_SCALE + 420, object_direction, object_orientation])                            
                             elif object_orientation == "vertical":
-                                preview_dict["levels"]["1"]["moving"][object_name].append([object_speed * PREVIEW_SCALE, starting_xy * PREVIEW_SCALE + 100, ending_xy * PREVIEW_SCALE + 100, object_direction, object_orientation])
+                                preview_dict["levels"]["1"]["moving"][object_name].append([object_speed, starting_xy * PREVIEW_SCALE + 100, ending_xy * PREVIEW_SCALE + 100, object_direction, object_orientation])
                         elif creating_object == "moving_lava_button":
                             new_game_info["levels"]["1"]["moving_lava"][object_name] = []
                             new_game_info["levels"]["1"]["moving_lava"][object_name].append(pygame.Rect(object_x, object_y, object_length, object_height))
@@ -1919,15 +1913,22 @@ while running:
                             preview_dict["levels"]["1"]["moving_lava"][object_name] = []
                             preview_dict["levels"]["1"]["moving_lava"][object_name].append(pygame.Rect(object_x * PREVIEW_SCALE + 420, object_y * PREVIEW_SCALE + 100, object_length * PREVIEW_SCALE, object_height * PREVIEW_SCALE))
                             if object_orientation == "horizontal":
-                                preview_dict["levels"]["1"]["moving_lava"][object_name].append([object_speed * PREVIEW_SCALE, starting_xy * PREVIEW_SCALE + 420, ending_xy * PREVIEW_SCALE + 420, object_direction, object_orientation])                            
+                                preview_dict["levels"]["1"]["moving_lava"][object_name].append([object_speed, starting_xy * PREVIEW_SCALE + 420, ending_xy * PREVIEW_SCALE + 420, object_direction, object_orientation])                            
                             elif object_orientation == "vertical":
-                                preview_dict["levels"]["1"]["moving_lava"][object_name].append([object_speed * PREVIEW_SCALE, starting_xy * PREVIEW_SCALE + 100, ending_xy * PREVIEW_SCALE + 100, object_direction, object_orientation])
+                                preview_dict["levels"]["1"]["moving_lava"][object_name].append([object_speed, starting_xy * PREVIEW_SCALE + 100, ending_xy * PREVIEW_SCALE + 100, object_direction, object_orientation])
                         new_game_info["levels"]["1"]["og"][object_name] = []
                         new_game_info["levels"]["1"]["og"][object_name].append(pygame.Rect(object_x, object_y, object_length, object_height))
                         new_game_info["levels"]["1"]["og"][object_name].append([object_speed, starting_xy, ending_xy, object_direction, object_orientation])
                         preview_dict["levels"]["1"]["og"][object_name] = []
                         preview_dict["levels"]["1"]["og"][object_name].append(pygame.Rect(object_x * PREVIEW_SCALE + 420, object_y * PREVIEW_SCALE + 100, object_length * PREVIEW_SCALE, object_height * PREVIEW_SCALE))
-                        preview_dict["levels"]["1"]["og"][object_name].append([object_speed * PREVIEW_SCALE, starting_xy * PREVIEW_SCALE + 100, ending_xy * PREVIEW_SCALE + 100, object_direction, object_orientation])
+                        preview_dict["levels"]["1"]["og"][object_name].append([object_speed, starting_xy * PREVIEW_SCALE + 100, ending_xy * PREVIEW_SCALE + 100, object_direction, object_orientation])
+                        for platform in preview_dict["levels"]["1"]["og"]:
+                            if platform in preview_dict["levels"]["1"]["moving"]:
+                                preview_dict["levels"]["1"]["moving"][platform][0] = copy.deepcopy(preview_dict["levels"]["1"]["og"][platform][0])
+                                preview_dict["levels"]["1"]["moving"][platform][1][3] = copy.deepcopy(preview_dict["levels"]["1"]["og"][platform][1][3])
+                            elif platform in preview_dict["levels"]["1"]["moving_lava"]:
+                                preview_dict["levels"]["1"]["moving_lava"][platform][0] = copy.deepcopy(preview_dict["levels"]["1"]["og"][platform][0])
+                                preview_dict["levels"]["1"]["moving_lava"][platform][1][3] = copy.deepcopy(preview_dict["levels"]["1"]["og"][platform][1][3])
                         show_scpanel = hide_sc_panel()
                         show_mcpanel = hide_mc_panel()
 
@@ -2380,10 +2381,9 @@ while running:
             pygame.draw.rect(screen, colours["golden_yellow"], bouncy_platforms[platform])
         for platform in moving_platforms:
             pygame.draw.rect(screen, colours["orange_brown"], moving_platforms[platform][0])
-            
             if moving_platforms[platform][1][4] == "horizontal":
                 moving_platforms[platform][0], moving_platforms[platform][1][3] = hz_moving_platforms(moving_platforms[platform][0], moving_platforms[platform][1][0], moving_platforms[platform][1][1], moving_platforms[platform][1][2], moving_platforms[platform][1][3])
-            
+                preview_dict["levels"]["1"]["moving"][platform][0], preview_dict["levels"]["1"]["moving"][platform][1][3] = hz_moving_platforms(preview_dict["levels"]["1"]["moving"][platform][0], preview_dict["levels"]["1"]["moving"][platform][1][0], preview_dict["levels"]["1"]["moving"][platform][1][1], preview_dict["levels"]["1"]["moving"][platform][1][2], preview_dict["levels"]["1"]["moving"][platform][1][3])
             if moving_platforms[platform][1][4] == "vertical":
                 moving_platforms[platform][0], moving_platforms[platform][1][3] = vt_moving_platforms(moving_platforms[platform][0], moving_platforms[platform][1][0], moving_platforms[platform][1][1], moving_platforms[platform][1][2], moving_platforms[platform][1][3])
         
