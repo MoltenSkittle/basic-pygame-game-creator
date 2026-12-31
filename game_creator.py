@@ -14,20 +14,6 @@ Just a weird bug: If you de-focus from the file selector window when loading a f
 
 Import JSON is bugged in the way where moving platforms go outside of the preview box
 
-
-IDs might have not been implemented correctly? Maybe they should be known by their ID rather than their name. Otherwise, we reach a stucture like:
-platform1: [ID1, platforminfo]
-platform1: [ID2, platforminfo]
-with no clear way to distinguish the two.
-yeah ima js... redo them or smth.
-
-3. Implement IDs so that they can distinguish between objects
-
- - ID Errors (need to add IDs)
-    - Creating a new platform with the same name as the old one will rewrite the old platform, only when both platforms are of the same type (e.g. you replace one bouncy platform with another)
-    - Creating a moving platform with the same name as a lava moving platform will raise an error (or overwrite the previous platform); this will be fixed soon.
-
-
 - Functionality to rest of object buttons
 
 - Deleting platforms isn't a thing yet.
@@ -323,19 +309,19 @@ def convert_to_game(data, for_preview):
 
             # SINGLE PARAMETER CONVERTER
             for raw_normal_platform in data["levels"][level]["normal"]:
-                id = data["levels"][level]["normal"][raw_normal_platform][0]
+                name = data["levels"][level]["normal"][raw_normal_platform][0]
                 normal_platform = pygame.Rect(data["levels"][level]["normal"][raw_normal_platform][1][0] * PREVIEW_SCALE + 420, data["levels"][level]["normal"][raw_normal_platform][1][1] * PREVIEW_SCALE + 100, data["levels"][level]["normal"][raw_normal_platform][1][2] * PREVIEW_SCALE, data["levels"][level]["normal"][raw_normal_platform][1][3] * PREVIEW_SCALE)
-                game_info["levels"][level]["normal"][raw_normal_platform] = [id, normal_platform]
+                game_info["levels"][level]["normal"][raw_normal_platform] = [name, normal_platform]
 
             for raw_bouncy_platform in data["levels"][level]["bouncy"]:
-                id = data["levels"][level]["bouncy"][raw_bouncy_platform][0]
+                name = data["levels"][level]["bouncy"][raw_bouncy_platform][0]
                 bouncy_platform = pygame.Rect(data["levels"][level]["bouncy"][raw_bouncy_platform][1][0] * PREVIEW_SCALE + 420, data["levels"][level]["bouncy"][raw_bouncy_platform][1][1] * PREVIEW_SCALE + 100, data["levels"][level]["bouncy"][raw_bouncy_platform][1][2] * PREVIEW_SCALE, data["levels"][level]["bouncy"][raw_bouncy_platform][1][3] * PREVIEW_SCALE)
-                game_info["levels"][level]["bouncy"][raw_bouncy_platform] = [id, bouncy_platform]
+                game_info["levels"][level]["bouncy"][raw_bouncy_platform] = [name, bouncy_platform]
 
             for raw_lava_platform in data["levels"][level]["lava"]:
-                id = data["levels"][level]["lava"][raw_lava_platform][0]
+                name = data["levels"][level]["lava"][raw_lava_platform][0]
                 lava_platform = pygame.Rect(data["levels"][level]["lava"][raw_lava_platform][1][0] * PREVIEW_SCALE + 420, data["levels"][level]["lava"][raw_lava_platform][1][1] * PREVIEW_SCALE + 100, data["levels"][level]["lava"][raw_lava_platform][1][2] * PREVIEW_SCALE, data["levels"][level]["lava"][raw_lava_platform][1][3] * PREVIEW_SCALE)
-                game_info["levels"][level]["lava"][raw_lava_platform] = [id, lava_platform]
+                game_info["levels"][level]["lava"][raw_lava_platform] = [name, lava_platform]
 
             game_info["levels"][level]["player"] = pygame.Rect(data["levels"][level]["player"][0] * PREVIEW_SCALE + 420, data["levels"][level]["player"][1] * PREVIEW_SCALE + 100, data["levels"][level]["player"][2] * PREVIEW_SCALE, data["levels"][level]["player"][3] * PREVIEW_SCALE)
             game_info["levels"][level]["og_player"] = pygame.Rect(data["levels"][level]["og_player"][0] * PREVIEW_SCALE + 420, data["levels"][level]["og_player"][1] * PREVIEW_SCALE + 100, data["levels"][level]["og_player"][2] * PREVIEW_SCALE, data["levels"][level]["og_player"][3] * PREVIEW_SCALE)
@@ -440,19 +426,19 @@ def convert_to_game(data, for_preview):
 
             # SINGLE PARAMETER CONVERTER
             for raw_normal_platform in data["levels"][level]["normal"]:
-                id = data["levels"][level]["normal"][raw_normal_platform][0]
+                name = data["levels"][level]["normal"][raw_normal_platform][0]
                 normal_platform = pygame.Rect(data["levels"][level]["normal"][raw_normal_platform][1][0], data["levels"][level]["normal"][raw_normal_platform][1][1], data["levels"][level]["normal"][raw_normal_platform][1][2], data["levels"][level]["normal"][raw_normal_platform][1][3])
-                game_info["levels"][level]["normal"][raw_normal_platform] = [id, normal_platform]
+                game_info["levels"][level]["normal"][raw_normal_platform] = [name, normal_platform]
 
             for raw_bouncy_platform in data["levels"][level]["bouncy"]:
-                id = data["levels"][level]["bouncy"][raw_bouncy_platform][0]
+                name = data["levels"][level]["bouncy"][raw_bouncy_platform][0]
                 bouncy_platform = pygame.Rect(data["levels"][level]["bouncy"][raw_bouncy_platform][1][0], data["levels"][level]["bouncy"][raw_bouncy_platform][1][1], data["levels"][level]["bouncy"][raw_bouncy_platform][1][2], data["levels"][level]["bouncy"][raw_bouncy_platform][1][3])
-                game_info["levels"][level]["bouncy"][raw_bouncy_platform] = [id, bouncy_platform]
+                game_info["levels"][level]["bouncy"][raw_bouncy_platform] = [name, bouncy_platform]
 
             for raw_lava_platform in data["levels"][level]["lava"]:
-                id = data["levels"][level]["lava"][raw_lava_platform][0]
+                name = data["levels"][level]["lava"][raw_lava_platform][0]
                 lava_platform = pygame.Rect(data["levels"][level]["lava"][raw_lava_platform][1][0], data["levels"][level]["lava"][raw_lava_platform][1][1], data["levels"][level]["lava"][raw_lava_platform][1][2], data["levels"][level]["lava"][raw_lava_platform][1][3])
-                game_info["levels"][level]["lava"][raw_lava_platform] = [id, lava_platform]
+                game_info["levels"][level]["lava"][raw_lava_platform] = [name, lava_platform]
 
             game_info["levels"][level]["player"] = pygame.Rect(data["levels"][level]["player"][0], data["levels"][level]["player"][1], data["levels"][level]["player"][2], data["levels"][level]["player"][3])
             game_info["levels"][level]["og_player"] = pygame.Rect(data["levels"][level]["og_player"][0], data["levels"][level]["og_player"][1], data["levels"][level]["og_player"][2], data["levels"][level]["og_player"][3])
@@ -714,6 +700,16 @@ def create_game_id():
     for i in range(11):
         game_id += random.randint(0, 10) * (10 ** i)
     return game_id
+
+def create_platform_id(new_game_info, active_level):
+    gen_new_id = True
+    while gen_new_id == True:
+        id = str(uuid.uuid4())
+        for category in new_game_info["levels"][active_level]:
+            for platform in new_game_info["levels"][active_level][category]:
+                if id != platform:
+                    gen_new_id = False
+    return id
 
 def sc_create_object():
     show_scpanel = True
@@ -1908,22 +1904,22 @@ while running:
                 if event.ui_element == sc_create_button: 
                     creator_error, object_name, object_x, object_y, object_length, object_height = check_sc_error(creator_error)
                     if not creator_error:
-                        id = str(uuid.uuid4())
+                        id = create_platform_id(new_game_info, "1")
                         if creating_object == "stationary_platform_button":
-                            new_game_info["levels"]["1"]["normal"][object_name] = [id, pygame.Rect(object_x, object_y, object_length, object_height)]
-                            preview_dict["levels"]["1"]["normal"][object_name] = [id, pygame.Rect(object_x * PREVIEW_SCALE + 420, object_y * PREVIEW_SCALE + 100, object_length * PREVIEW_SCALE, object_height * PREVIEW_SCALE)]
+                            new_game_info["levels"]["1"]["normal"][id] = [object_name, pygame.Rect(object_x, object_y, object_length, object_height)]
+                            preview_dict["levels"]["1"]["normal"][id] = [object_name, pygame.Rect(object_x * PREVIEW_SCALE + 420, object_y * PREVIEW_SCALE + 100, object_length * PREVIEW_SCALE, object_height * PREVIEW_SCALE)]
                         if creating_object == "bouncy_platform_button":
-                            new_game_info["levels"]["1"]["bouncy"][object_name] = [id, pygame.Rect(object_x, object_y, object_length, object_height)]
-                            preview_dict["levels"]["1"]["bouncy"][object_name] = [id, pygame.Rect(object_x * PREVIEW_SCALE + 420, object_y * PREVIEW_SCALE + 100, object_length * PREVIEW_SCALE, object_height * PREVIEW_SCALE)]
+                            new_game_info["levels"]["1"]["bouncy"][id] = [object_name, pygame.Rect(object_x, object_y, object_length, object_height)]
+                            preview_dict["levels"]["1"]["bouncy"][id] = [object_name, pygame.Rect(object_x * PREVIEW_SCALE + 420, object_y * PREVIEW_SCALE + 100, object_length * PREVIEW_SCALE, object_height * PREVIEW_SCALE)]
                         if creating_object == "stationary_lava_button":
-                            new_game_info["levels"]["1"]["lava"][object_name] = [id, pygame.Rect(object_x, object_y, object_length, object_height)]
-                            preview_dict["levels"]["1"]["lava"][object_name] = [id, pygame.Rect(object_x * PREVIEW_SCALE + 420, object_y * PREVIEW_SCALE + 100, object_length * PREVIEW_SCALE, object_height * PREVIEW_SCALE)]
+                            new_game_info["levels"]["1"]["lava"][id] = [object_name, pygame.Rect(object_x, object_y, object_length, object_height)]
+                            preview_dict["levels"]["1"]["lava"][id] = [object_name, pygame.Rect(object_x * PREVIEW_SCALE + 420, object_y * PREVIEW_SCALE + 100, object_length * PREVIEW_SCALE, object_height * PREVIEW_SCALE)]
                         if creating_object == "jumpboost_button":
-                            new_game_info["levels"]["1"]["powerups"][object_name] = [id, pygame.Rect(object_x, object_y, object_length, object_height), "jumpboost"]
-                            preview_dict["levels"]["1"]["powerups"][object_name] = [id, pygame.Rect(object_x * PREVIEW_SCALE + 420, object_y * PREVIEW_SCALE + 100, object_length * PREVIEW_SCALE, object_height * PREVIEW_SCALE), "jumpboost"]
+                            new_game_info["levels"]["1"]["powerups"][id] = [object_name, pygame.Rect(object_x, object_y, object_length, object_height), "jumpboost"]
+                            preview_dict["levels"]["1"]["powerups"][id] = [object_name, pygame.Rect(object_x * PREVIEW_SCALE + 420, object_y * PREVIEW_SCALE + 100, object_length * PREVIEW_SCALE, object_height * PREVIEW_SCALE), "jumpboost"]
                         if creating_object == "speedboost_button":
-                            new_game_info["levels"]["1"]["powerups"][object_name] = [id, pygame.Rect(object_x, object_y, object_length, object_height), "speedboost"]
-                            preview_dict["levels"]["1"]["powerups"][object_name] = [id, pygame.Rect(object_x * PREVIEW_SCALE + 420, object_y * PREVIEW_SCALE + 100, object_length * PREVIEW_SCALE, object_height * PREVIEW_SCALE), "speedboost"]
+                            new_game_info["levels"]["1"]["powerups"][id] = [object_name, pygame.Rect(object_x, object_y, object_length, object_height), "speedboost"]
+                            preview_dict["levels"]["1"]["powerups"][id] = [object_name, pygame.Rect(object_x * PREVIEW_SCALE + 420, object_y * PREVIEW_SCALE + 100, object_length * PREVIEW_SCALE, object_height * PREVIEW_SCALE), "speedboost"]
                         show_scpanel = hide_sc_panel()
 
 
@@ -1934,34 +1930,35 @@ while running:
                     if not creator_error:
                         object_orientation = mc_orientation
                         object_direction = mc_direction
+                        id = create_platform_id(new_game_info, "1")
                         if creating_object == "moving_platform_button":
-                            new_game_info["levels"]["1"]["moving"][object_name] = []
-                            new_game_info["levels"]["1"]["moving"][object_name].append(pygame.Rect(object_x, object_y, object_length, object_height))
-                            new_game_info["levels"]["1"]["moving"][object_name].append([object_speed, starting_xy, ending_xy, object_direction, object_orientation])
+                            new_game_info["levels"]["1"]["moving"][id] = []
+                            new_game_info["levels"]["1"]["moving"][id].append(object_name, pygame.Rect(object_x, object_y, object_length, object_height))
+                            new_game_info["levels"]["1"]["moving"][id].append([object_speed, starting_xy, ending_xy, object_direction, object_orientation])
 
-                            preview_dict["levels"]["1"]["moving"][object_name] = []
-                            preview_dict["levels"]["1"]["moving"][object_name].append(pygame.Rect(object_x * PREVIEW_SCALE + 420, object_y * PREVIEW_SCALE + 100, object_length * PREVIEW_SCALE, object_height * PREVIEW_SCALE))
+                            preview_dict["levels"]["1"]["moving"][id] = []
+                            preview_dict["levels"]["1"]["moving"][id].append(object_name, pygame.Rect(object_x * PREVIEW_SCALE + 420, object_y * PREVIEW_SCALE + 100, object_length * PREVIEW_SCALE, object_height * PREVIEW_SCALE))
                             if object_orientation == "horizontal":
-                                preview_dict["levels"]["1"]["moving"][object_name].append([object_speed, starting_xy * PREVIEW_SCALE + 420, ending_xy * PREVIEW_SCALE + 420, object_direction, object_orientation])                            
+                                preview_dict["levels"]["1"]["moving"][id].append([object_speed, starting_xy * PREVIEW_SCALE + 420, ending_xy * PREVIEW_SCALE + 420, object_direction, object_orientation])                            
                             elif object_orientation == "vertical":
-                                preview_dict["levels"]["1"]["moving"][object_name].append([object_speed, starting_xy * PREVIEW_SCALE + 100, ending_xy * PREVIEW_SCALE + 100, object_direction, object_orientation])
+                                preview_dict["levels"]["1"]["moving"][id].append([object_speed, starting_xy * PREVIEW_SCALE + 100, ending_xy * PREVIEW_SCALE + 100, object_direction, object_orientation])
                         elif creating_object == "moving_lava_button":
-                            new_game_info["levels"]["1"]["moving_lava"][object_name] = []
-                            new_game_info["levels"]["1"]["moving_lava"][object_name].append(pygame.Rect(object_x, object_y, object_length, object_height))
-                            new_game_info["levels"]["1"]["moving_lava"][object_name].append([object_speed, starting_xy, ending_xy, object_direction, object_orientation])
+                            new_game_info["levels"]["1"]["moving_lava"][id] = []
+                            new_game_info["levels"]["1"]["moving_lava"][id].append(object_name, pygame.Rect(object_x, object_y, object_length, object_height))
+                            new_game_info["levels"]["1"]["moving_lava"][id].append([object_speed, starting_xy, ending_xy, object_direction, object_orientation])
                             
-                            preview_dict["levels"]["1"]["moving_lava"][object_name] = []
-                            preview_dict["levels"]["1"]["moving_lava"][object_name].append(pygame.Rect(object_x * PREVIEW_SCALE + 420, object_y * PREVIEW_SCALE + 100, object_length * PREVIEW_SCALE, object_height * PREVIEW_SCALE))
+                            preview_dict["levels"]["1"]["moving_lava"][id] = []
+                            preview_dict["levels"]["1"]["moving_lava"][id].append(object_name, pygame.Rect(object_x * PREVIEW_SCALE + 420, object_y * PREVIEW_SCALE + 100, object_length * PREVIEW_SCALE, object_height * PREVIEW_SCALE))
                             if object_orientation == "horizontal":
-                                preview_dict["levels"]["1"]["moving_lava"][object_name].append([object_speed, starting_xy * PREVIEW_SCALE + 420, ending_xy * PREVIEW_SCALE + 420, object_direction, object_orientation])                            
+                                preview_dict["levels"]["1"]["moving_lava"][id].append([object_speed, starting_xy * PREVIEW_SCALE + 420, ending_xy * PREVIEW_SCALE + 420, object_direction, object_orientation])                            
                             elif object_orientation == "vertical":
-                                preview_dict["levels"]["1"]["moving_lava"][object_name].append([object_speed, starting_xy * PREVIEW_SCALE + 100, ending_xy * PREVIEW_SCALE + 100, object_direction, object_orientation])
-                        new_game_info["levels"]["1"]["og"][object_name] = []
-                        new_game_info["levels"]["1"]["og"][object_name].append(pygame.Rect(object_x, object_y, object_length, object_height))
-                        new_game_info["levels"]["1"]["og"][object_name].append([object_speed, starting_xy, ending_xy, object_direction, object_orientation])
-                        preview_dict["levels"]["1"]["og"][object_name] = []
-                        preview_dict["levels"]["1"]["og"][object_name].append(pygame.Rect(object_x * PREVIEW_SCALE + 420, object_y * PREVIEW_SCALE + 100, object_length * PREVIEW_SCALE, object_height * PREVIEW_SCALE))
-                        preview_dict["levels"]["1"]["og"][object_name].append([object_speed, starting_xy * PREVIEW_SCALE + 100, ending_xy * PREVIEW_SCALE + 100, object_direction, object_orientation])
+                                preview_dict["levels"]["1"]["moving_lava"][id].append([object_speed, starting_xy * PREVIEW_SCALE + 100, ending_xy * PREVIEW_SCALE + 100, object_direction, object_orientation])
+                        new_game_info["levels"]["1"]["og"][id] = []
+                        new_game_info["levels"]["1"]["og"][id].append(object_name, pygame.Rect(object_x, object_y, object_length, object_height))
+                        new_game_info["levels"]["1"]["og"][id].append([object_speed, starting_xy, ending_xy, object_direction, object_orientation])
+                        preview_dict["levels"]["1"]["og"][id] = []
+                        preview_dict["levels"]["1"]["og"][id].append(object_name, pygame.Rect(object_x * PREVIEW_SCALE + 420, object_y * PREVIEW_SCALE + 100, object_length * PREVIEW_SCALE, object_height * PREVIEW_SCALE))
+                        preview_dict["levels"]["1"]["og"][id].append([object_speed, starting_xy * PREVIEW_SCALE + 100, ending_xy * PREVIEW_SCALE + 100, object_direction, object_orientation])
                         for platform in preview_dict["levels"]["1"]["og"]:
                             if platform in preview_dict["levels"]["1"]["moving"]:
                                 preview_dict["levels"]["1"]["moving"][platform][0] = copy.deepcopy(preview_dict["levels"]["1"]["og"][platform][0])
