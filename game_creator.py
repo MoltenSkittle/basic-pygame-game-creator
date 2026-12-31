@@ -7,9 +7,21 @@ import sys
 import time
 import tkinter as tk
 from tkinter import filedialog
+import uuid
 
 """
-UNDERLYING GAME INFRASTRUCTURE FIXES
+Just a weird bug: If you de-focus from the file selector window when loading a file, pygame just... doesn't respond. It assumes the file manager is open but doesn't show it.
+
+Import JSON is bugged in the way where moving platforms go outside of the preview box
+
+
+IDs might have not been implemented correctly? Maybe they should be known by their ID rather than their name. Otherwise, we reach a stucture like:
+platform1: [ID1, platforminfo]
+platform1: [ID2, platforminfo]
+with no clear way to distinguish the two.
+yeah ima js... redo them or smth.
+
+3. Implement IDs so that they can distinguish between objects
 
  - ID Errors (need to add IDs)
     - Creating a new platform with the same name as the old one will rewrite the old platform, only when both platforms are of the same type (e.g. you replace one bouncy platform with another)
@@ -36,6 +48,8 @@ set_text_scale(scale: float, sub_chunk: TextLineChunkFTFont | None = None)
 
 coin_hitbox(a) to coin_graphic(a) where a can be subbed with either x or y is:
 coin_graphic(a) = (coin_hitbox(a) + 7.2
+
+id = uuid.uuid4()
 """
 
 ### GAME ENGINE FUNCTIONS
@@ -104,7 +118,7 @@ def vt_scrolling_platforms(platform, min, max, speed, expressed_cooldown, consta
     if direction == "UP":
         if expressed_cooldown > 0:
             expressed_cooldown -= 1
-        elif expressed_cooldown == 0 and platform.x == -983: # 983 is the magic number that makes everything work; it's used to set the platform outside the map
+        elif expressed_cooldown == 0 and platform.x == -9830000000000: # used to set the platform outside the map
             platform.bottom = max
             platform.left = og_platform.left
         elif platform.top <= min:
@@ -116,7 +130,7 @@ def vt_scrolling_platforms(platform, min, max, speed, expressed_cooldown, consta
     if direction == "DOWN":
         if expressed_cooldown > 0:
             expressed_cooldown -= 1
-        elif expressed_cooldown == 0 and platform.x == -983:
+        elif expressed_cooldown == 0 and platform.x == -9830000000000:
             platform.top = min
             platform.left = og_platform.left
         elif platform.bottom >= max:
@@ -131,24 +145,24 @@ def hz_scrolling_platforms(platform, min, max, speed, expressed_cooldown, consta
     if direction == "LEFT":
         if expressed_cooldown > 0:
             expressed_cooldown -= 1
-        elif expressed_cooldown == 0 and platform.y == -983:
+        elif expressed_cooldown == 0 and platform.y == -9830000000000:
             platform.right = max
             platform.top = og_platform.top
         elif platform.left <= min:
             expressed_cooldown = constant_cooldown
-            platform.y = -983
+            platform.y = -9830000000000
         elif min < platform.left < max:
             platform.x -= speed
 
     if direction == "RIGHT":
         if expressed_cooldown > 0:
             expressed_cooldown -= 1
-        elif expressed_cooldown == 0 and platform.y == -983:
+        elif expressed_cooldown == 0 and platform.y == -9830000000000:
             platform.left = min
             platform.top = og_platform.top
         elif platform.right >= max:
             expressed_cooldown = constant_cooldown
-            platform.y = -983
+            platform.y = -9830000000000
         elif min < platform.right < max:
             platform.x += speed
     return platform, expressed_cooldown
@@ -309,16 +323,20 @@ def convert_to_game(data, for_preview):
 
             # SINGLE PARAMETER CONVERTER
             for raw_normal_platform in data["levels"][level]["normal"]:
-                normal_platform = pygame.Rect(data["levels"][level]["normal"][raw_normal_platform][0] * PREVIEW_SCALE + 420, data["levels"][level]["normal"][raw_normal_platform][1] * PREVIEW_SCALE + 100, data["levels"][level]["normal"][raw_normal_platform][2] * PREVIEW_SCALE, data["levels"][level]["normal"][raw_normal_platform][3] * PREVIEW_SCALE)
-                game_info["levels"][level]["normal"][raw_normal_platform] = normal_platform
+                id = data["levels"][level]["normal"][raw_normal_platform][0]
+                normal_platform = pygame.Rect(data["levels"][level]["normal"][raw_normal_platform][1][0] * PREVIEW_SCALE + 420, data["levels"][level]["normal"][raw_normal_platform][1][1] * PREVIEW_SCALE + 100, data["levels"][level]["normal"][raw_normal_platform][1][2] * PREVIEW_SCALE, data["levels"][level]["normal"][raw_normal_platform][1][3] * PREVIEW_SCALE)
+                game_info["levels"][level]["normal"][raw_normal_platform] = [id, normal_platform]
 
             for raw_bouncy_platform in data["levels"][level]["bouncy"]:
-                bouncy_platform = pygame.Rect(data["levels"][level]["bouncy"][raw_bouncy_platform][0] * PREVIEW_SCALE + 420, data["levels"][level]["bouncy"][raw_bouncy_platform][1] * PREVIEW_SCALE + 100, data["levels"][level]["bouncy"][raw_bouncy_platform][2] * PREVIEW_SCALE, data["levels"][level]["bouncy"][raw_bouncy_platform][3] * PREVIEW_SCALE)
-                game_info["levels"][level]["bouncy"][raw_bouncy_platform] = bouncy_platform
+                id = data["levels"][level]["bouncy"][raw_bouncy_platform][0]
+                bouncy_platform = pygame.Rect(data["levels"][level]["bouncy"][raw_bouncy_platform][1][0] * PREVIEW_SCALE + 420, data["levels"][level]["bouncy"][raw_bouncy_platform][1][1] * PREVIEW_SCALE + 100, data["levels"][level]["bouncy"][raw_bouncy_platform][1][2] * PREVIEW_SCALE, data["levels"][level]["bouncy"][raw_bouncy_platform][1][3] * PREVIEW_SCALE)
+                game_info["levels"][level]["bouncy"][raw_bouncy_platform] = [id, bouncy_platform]
 
             for raw_lava_platform in data["levels"][level]["lava"]:
-                lava_platform = pygame.Rect(data["levels"][level]["lava"][raw_lava_platform][0] * PREVIEW_SCALE + 420, data["levels"][level]["lava"][raw_lava_platform][1] * PREVIEW_SCALE + 100, data["levels"][level]["lava"][raw_lava_platform][2] * PREVIEW_SCALE, data["levels"][level]["lava"][raw_lava_platform][3] * PREVIEW_SCALE)
-                game_info["levels"][level]["lava"][raw_lava_platform] = lava_platform
+                id = data["levels"][level]["lava"][raw_lava_platform][0]
+                lava_platform = pygame.Rect(data["levels"][level]["lava"][raw_lava_platform][1][0] * PREVIEW_SCALE + 420, data["levels"][level]["lava"][raw_lava_platform][1][1] * PREVIEW_SCALE + 100, data["levels"][level]["lava"][raw_lava_platform][1][2] * PREVIEW_SCALE, data["levels"][level]["lava"][raw_lava_platform][1][3] * PREVIEW_SCALE)
+                game_info["levels"][level]["lava"][raw_lava_platform] = [id, lava_platform]
+
             game_info["levels"][level]["player"] = pygame.Rect(data["levels"][level]["player"][0] * PREVIEW_SCALE + 420, data["levels"][level]["player"][1] * PREVIEW_SCALE + 100, data["levels"][level]["player"][2] * PREVIEW_SCALE, data["levels"][level]["player"][3] * PREVIEW_SCALE)
             game_info["levels"][level]["og_player"] = pygame.Rect(data["levels"][level]["og_player"][0] * PREVIEW_SCALE + 420, data["levels"][level]["og_player"][1] * PREVIEW_SCALE + 100, data["levels"][level]["og_player"][2] * PREVIEW_SCALE, data["levels"][level]["og_player"][3] * PREVIEW_SCALE)
             game_info["levels"][level]["coin_hitbox"] = pygame.Rect(data["levels"][level]["coin_hitbox"][0] * PREVIEW_SCALE + 420, data["levels"][level]["coin_hitbox"][1] * PREVIEW_SCALE + 100, data["levels"][level]["coin_hitbox"][2] * PREVIEW_SCALE, data["levels"][level]["coin_hitbox"][3] * PREVIEW_SCALE)
@@ -328,28 +346,32 @@ def convert_to_game(data, for_preview):
             # MULTI PARAMETER CONVERTER
             # NOTE use raw_moving_platform[1][x] where x is where you iterate through the startpoints and endpoints to properly fit them into the preview screen, also make it work for enemies.
             for raw_moving_platform in data["levels"][level]["moving"]:
-                moving_platform = pygame.Rect(data["levels"][level]["moving"][raw_moving_platform][0][0] * PREVIEW_SCALE + 420, data["levels"][level]["moving"][raw_moving_platform][0][1] * PREVIEW_SCALE + 100, data["levels"][level]["moving"][raw_moving_platform][0][2] * PREVIEW_SCALE, data["levels"][level]["moving"][raw_moving_platform][0][3] * PREVIEW_SCALE)
+                moving_platform = pygame.Rect(data["levels"][level]["moving"][raw_moving_platform][1][0] * PREVIEW_SCALE + 420, data["levels"][level]["moving"][raw_moving_platform][1][1] * PREVIEW_SCALE + 100, data["levels"][level]["moving"][raw_moving_platform][1][2] * PREVIEW_SCALE, data["levels"][level]["moving"][raw_moving_platform][1][3] * PREVIEW_SCALE)
                 game_info["levels"][level]["moving"][raw_moving_platform] = []
+                game_info["levels"][level]["moving"][raw_moving_platform].append(data["levels"][level]["moving"][raw_moving_platform][0])
                 game_info["levels"][level]["moving"][raw_moving_platform].append(moving_platform)
-                game_info["levels"][level]["moving"][raw_moving_platform].append(data["levels"][level]["moving"][raw_moving_platform][1])
+                game_info["levels"][level]["moving"][raw_moving_platform].append(data["levels"][level]["moving"][raw_moving_platform][2])
                 
             for raw_moving_lava_platform in data["levels"][level]["moving_lava"]:
-                moving_lava_platform = pygame.Rect(data["levels"][level]["moving_lava"][raw_moving_lava_platform][0][0] * PREVIEW_SCALE + 420, data["levels"][level]["moving_lava"][raw_moving_lava_platform][0][1] * PREVIEW_SCALE + 100, data["levels"][level]["moving_lava"][raw_moving_lava_platform][0][2] * PREVIEW_SCALE, data["levels"][level]["moving_lava"][raw_moving_lava_platform][0][3] * PREVIEW_SCALE)
+                moving_lava_platform = pygame.Rect(data["levels"][level]["moving_lava"][raw_moving_lava_platform][1][0] * PREVIEW_SCALE + 420, data["levels"][level]["moving_lava"][raw_moving_lava_platform][1][1] * PREVIEW_SCALE + 100, data["levels"][level]["moving_lava"][raw_moving_lava_platform][1][2] * PREVIEW_SCALE, data["levels"][level]["moving_lava"][raw_moving_lava_platform][1][3] * PREVIEW_SCALE)
                 game_info["levels"][level]["moving_lava"][raw_moving_lava_platform] = []
+                game_info["levels"][level]["moving_lava"][raw_moving_lava_platform].append(data["levels"][level]["moving_lava"][raw_moving_lava_platform][0])
                 game_info["levels"][level]["moving_lava"][raw_moving_lava_platform].append(moving_lava_platform)
-                game_info["levels"][level]["moving_lava"][raw_moving_lava_platform].append(data["levels"][level]["moving_lava"][raw_moving_lava_platform][1])
+                game_info["levels"][level]["moving_lava"][raw_moving_lava_platform].append(data["levels"][level]["moving_lava"][raw_moving_lava_platform][2])
             
             for raw_og_platform in data["levels"][level]["og"]:
-                og_platform = pygame.Rect(data["levels"][level]["og"][raw_og_platform][0][0] * PREVIEW_SCALE + 420, data["levels"][level]["og"][raw_og_platform][0][1] * PREVIEW_SCALE + 100, data["levels"][level]["og"][raw_og_platform][0][2] * PREVIEW_SCALE, data["levels"][level]["og"][raw_og_platform][0][3] * PREVIEW_SCALE)
+                og_platform = pygame.Rect(data["levels"][level]["og"][raw_og_platform][1][0] * PREVIEW_SCALE + 420, data["levels"][level]["og"][raw_og_platform][1][1] * PREVIEW_SCALE + 100, data["levels"][level]["og"][raw_og_platform][1][2] * PREVIEW_SCALE, data["levels"][level]["og"][raw_og_platform][1][3] * PREVIEW_SCALE)
                 game_info["levels"][level]["og"][raw_og_platform] = []
+                game_info["levels"][level]["og"][raw_og_platform].append(data["levels"][level]["og"][raw_og_platform][0])
                 game_info["levels"][level]["og"][raw_og_platform].append(og_platform)
-                game_info["levels"][level]["og"][raw_og_platform].append(data["levels"][level]["og"][raw_og_platform][1])
+                game_info["levels"][level]["og"][raw_og_platform].append(data["levels"][level]["og"][raw_og_platform][2])
 
             for raw_powerup in data["levels"][level]["powerups"]:
-                powerup = pygame.Rect(data["levels"][level]["powerups"][raw_powerup][0][0] * PREVIEW_SCALE + 420, data["levels"][level]["powerups"][raw_powerup][0][1] * PREVIEW_SCALE + 100, data["levels"][level]["powerups"][raw_powerup][0][2] * PREVIEW_SCALE, data["levels"][level]["powerups"][raw_powerup][0][3] * PREVIEW_SCALE)
+                powerup = pygame.Rect(data["levels"][level]["powerups"][raw_powerup][1][0] * PREVIEW_SCALE + 420, data["levels"][level]["powerups"][raw_powerup][1][1] * PREVIEW_SCALE + 100, data["levels"][level]["powerups"][raw_powerup][1][2] * PREVIEW_SCALE, data["levels"][level]["powerups"][raw_powerup][1][3] * PREVIEW_SCALE)
                 game_info["levels"][level]["powerups"][raw_powerup] = []
+                game_info["levels"][level]["powerups"][raw_powerup].append(data["levels"][level]["powerups"][raw_powerup][0])
                 game_info["levels"][level]["powerups"][raw_powerup].append(powerup)
-                game_info["levels"][level]["powerups"][raw_powerup].append(data["levels"][level]["powerups"][raw_powerup][1])
+                game_info["levels"][level]["powerups"][raw_powerup].append(data["levels"][level]["powerups"][raw_powerup][2])
 
             for raw_enemy in data["levels"][level]["enemies"]:
                 enemy = pygame.Rect(data["levels"][level]["enemies"][raw_enemy][0][0], data["levels"][level]["enemies"][raw_enemy][0][1], data["levels"][level]["enemies"][raw_enemy][0][2], data["levels"][level]["enemies"][raw_enemy][0][3])
@@ -418,16 +440,19 @@ def convert_to_game(data, for_preview):
 
             # SINGLE PARAMETER CONVERTER
             for raw_normal_platform in data["levels"][level]["normal"]:
-                normal_platform = pygame.Rect(data["levels"][level]["normal"][raw_normal_platform][0], data["levels"][level]["normal"][raw_normal_platform][1], data["levels"][level]["normal"][raw_normal_platform][2], data["levels"][level]["normal"][raw_normal_platform][3])
-                game_info["levels"][level]["normal"][raw_normal_platform] = normal_platform
+                id = data["levels"][level]["normal"][raw_normal_platform][0]
+                normal_platform = pygame.Rect(data["levels"][level]["normal"][raw_normal_platform][1][0], data["levels"][level]["normal"][raw_normal_platform][1][1], data["levels"][level]["normal"][raw_normal_platform][1][2], data["levels"][level]["normal"][raw_normal_platform][1][3])
+                game_info["levels"][level]["normal"][raw_normal_platform] = [id, normal_platform]
 
             for raw_bouncy_platform in data["levels"][level]["bouncy"]:
-                bouncy_platform = pygame.Rect(data["levels"][level]["bouncy"][raw_bouncy_platform][0], data["levels"][level]["bouncy"][raw_bouncy_platform][1], data["levels"][level]["bouncy"][raw_bouncy_platform][2], data["levels"][level]["bouncy"][raw_bouncy_platform][3])
-                game_info["levels"][level]["bouncy"][raw_bouncy_platform] = bouncy_platform
+                id = data["levels"][level]["bouncy"][raw_bouncy_platform][0]
+                bouncy_platform = pygame.Rect(data["levels"][level]["bouncy"][raw_bouncy_platform][1][0], data["levels"][level]["bouncy"][raw_bouncy_platform][1][1], data["levels"][level]["bouncy"][raw_bouncy_platform][1][2], data["levels"][level]["bouncy"][raw_bouncy_platform][1][3])
+                game_info["levels"][level]["bouncy"][raw_bouncy_platform] = [id, bouncy_platform]
 
             for raw_lava_platform in data["levels"][level]["lava"]:
-                lava_platform = pygame.Rect(data["levels"][level]["lava"][raw_lava_platform][0], data["levels"][level]["lava"][raw_lava_platform][1], data["levels"][level]["lava"][raw_lava_platform][2], data["levels"][level]["lava"][raw_lava_platform][3])
-                game_info["levels"][level]["lava"][raw_lava_platform] = lava_platform
+                id = data["levels"][level]["lava"][raw_lava_platform][0]
+                lava_platform = pygame.Rect(data["levels"][level]["lava"][raw_lava_platform][1][0], data["levels"][level]["lava"][raw_lava_platform][1][1], data["levels"][level]["lava"][raw_lava_platform][1][2], data["levels"][level]["lava"][raw_lava_platform][1][3])
+                game_info["levels"][level]["lava"][raw_lava_platform] = [id, lava_platform]
 
             game_info["levels"][level]["player"] = pygame.Rect(data["levels"][level]["player"][0], data["levels"][level]["player"][1], data["levels"][level]["player"][2], data["levels"][level]["player"][3])
             game_info["levels"][level]["og_player"] = pygame.Rect(data["levels"][level]["og_player"][0], data["levels"][level]["og_player"][1], data["levels"][level]["og_player"][2], data["levels"][level]["og_player"][3])
@@ -438,28 +463,32 @@ def convert_to_game(data, for_preview):
 
             # MULTI PARAMETER CONVERTER
             for raw_moving_platform in data["levels"][level]["moving"]:
-                moving_platform = pygame.Rect(data["levels"][level]["moving"][raw_moving_platform][0][0], data["levels"][level]["moving"][raw_moving_platform][0][1], data["levels"][level]["moving"][raw_moving_platform][0][2], data["levels"][level]["moving"][raw_moving_platform][0][3])
+                moving_platform = pygame.Rect(data["levels"][level]["moving"][raw_moving_platform][1][0], data["levels"][level]["moving"][raw_moving_platform][1][1], data["levels"][level]["moving"][raw_moving_platform][1][2], data["levels"][level]["moving"][raw_moving_platform][1][3])
                 game_info["levels"][level]["moving"][raw_moving_platform] = []
+                game_info["levels"][level]["moving"][raw_moving_platform].append(data["levels"][level]["moving"][raw_moving_platform][0])
                 game_info["levels"][level]["moving"][raw_moving_platform].append(moving_platform)
-                game_info["levels"][level]["moving"][raw_moving_platform].append(data["levels"][level]["moving"][raw_moving_platform][1])
+                game_info["levels"][level]["moving"][raw_moving_platform].append(data["levels"][level]["moving"][raw_moving_platform][2])
                 
             for raw_moving_lava_platform in data["levels"][level]["moving_lava"]:
-                moving_lava_platform = pygame.Rect(data["levels"][level]["moving_lava"][raw_moving_lava_platform][0][0], data["levels"][level]["moving_lava"][raw_moving_lava_platform][0][1], data["levels"][level]["moving_lava"][raw_moving_lava_platform][0][2], data["levels"][level]["moving_lava"][raw_moving_lava_platform][0][3])
+                moving_lava_platform = pygame.Rect(data["levels"][level]["moving_lava"][raw_moving_lava_platform][1][0], data["levels"][level]["moving_lava"][raw_moving_lava_platform][1][1], data["levels"][level]["moving_lava"][raw_moving_lava_platform][1][2], data["levels"][level]["moving_lava"][raw_moving_lava_platform][1][3])
                 game_info["levels"][level]["moving_lava"][raw_moving_lava_platform] = []
+                game_info["levels"][level]["moving_lava"][raw_moving_lava_platform].append(data["levels"][level]["moving_lava"][raw_moving_lava_platform][0])
                 game_info["levels"][level]["moving_lava"][raw_moving_lava_platform].append(moving_lava_platform)
-                game_info["levels"][level]["moving_lava"][raw_moving_lava_platform].append(data["levels"][level]["moving_lava"][raw_moving_lava_platform][1])
+                game_info["levels"][level]["moving_lava"][raw_moving_lava_platform].append(data["levels"][level]["moving_lava"][raw_moving_lava_platform][2])
             
             for raw_og_platform in data["levels"][level]["og"]:
-                og_platform = pygame.Rect(data["levels"][level]["og"][raw_og_platform][0][0], data["levels"][level]["og"][raw_og_platform][0][1], data["levels"][level]["og"][raw_og_platform][0][2], data["levels"][level]["og"][raw_og_platform][0][3])
+                og_platform = pygame.Rect(data["levels"][level]["og"][raw_og_platform][1][0], data["levels"][level]["og"][raw_og_platform][1][1], data["levels"][level]["og"][raw_og_platform][1][2], data["levels"][level]["og"][raw_og_platform][1][3])
                 game_info["levels"][level]["og"][raw_og_platform] = []
+                game_info["levels"][level]["og"][raw_og_platform].append(data["levels"][level]["og"][raw_og_platform][0])
                 game_info["levels"][level]["og"][raw_og_platform].append(og_platform)
-                game_info["levels"][level]["og"][raw_og_platform].append(data["levels"][level]["og"][raw_og_platform][1])
+                game_info["levels"][level]["og"][raw_og_platform].append(data["levels"][level]["og"][raw_og_platform][2])
 
             for raw_powerup in data["levels"][level]["powerups"]:
-                powerup = pygame.Rect(data["levels"][level]["powerups"][raw_powerup][0][0], data["levels"][level]["powerups"][raw_powerup][0][1], data["levels"][level]["powerups"][raw_powerup][0][2], data["levels"][level]["powerups"][raw_powerup][0][3])
+                powerup = pygame.Rect(data["levels"][level]["powerups"][raw_powerup][1][0], data["levels"][level]["powerups"][raw_powerup][1][1], data["levels"][level]["powerups"][raw_powerup][1][2], data["levels"][level]["powerups"][raw_powerup][1][3])
                 game_info["levels"][level]["powerups"][raw_powerup] = []
+                game_info["levels"][level]["powerups"][raw_powerup].append(data["levels"][level]["powerups"][raw_powerup][0])
                 game_info["levels"][level]["powerups"][raw_powerup].append(powerup)
-                game_info["levels"][level]["powerups"][raw_powerup].append(data["levels"][level]["powerups"][raw_powerup][1])
+                game_info["levels"][level]["powerups"][raw_powerup].append(data["levels"][level]["powerups"][raw_powerup][2])
 
             for raw_enemy in data["levels"][level]["enemies"]:
                 enemy = pygame.Rect(data["levels"][level]["enemies"][raw_enemy][0][0], data["levels"][level]["enemies"][raw_enemy][0][1], data["levels"][level]["enemies"][raw_enemy][0][2], data["levels"][level]["enemies"][raw_enemy][0][3])
@@ -531,19 +560,22 @@ def convert_to_json(game_info):
 
         # SINGLE PARAMETER CONVERTER
         for platform in game_info["levels"][level]["normal"]:
-            data["levels"][level]["normal"][platform] = []
+            data["levels"][level]["normal"][platform] = [[]]
+            data["levels"][level]["normal"][platform].insert(0, game_info["levels"][level]["normal"][platform][0])
             for i in range(4):
-                data["levels"][level]["normal"][platform].append(game_info["levels"][level]["normal"][platform][i])
+                data["levels"][level]["normal"][platform][1].append(game_info["levels"][level]["normal"][platform][1][i])
 
         for platform in game_info["levels"][level]["bouncy"]:
-            data["levels"][level]["bouncy"][platform] = []
+            data["levels"][level]["bouncy"][platform] = [[]]
+            data["levels"][level]["bouncy"][platform].insert(0, game_info["levels"][level]["bouncy"][platform][0])
             for i in range(4):
-                data["levels"][level]["bouncy"][platform].append(game_info["levels"][level]["bouncy"][platform][i])
+                data["levels"][level]["bouncy"][platform][1].append(game_info["levels"][level]["bouncy"][platform][1][i])
 
         for platform in game_info["levels"][level]["lava"]:
-            data["levels"][level]["lava"][platform] = []
+            data["levels"][level]["lava"][platform] = [[]]
+            data["levels"][level]["lava"][platform].insert(0, game_info["levels"][level]["lava"][platform][0])
             for i in range(4):
-                data["levels"][level]["lava"][platform].append(game_info["levels"][level]["lava"][platform][i])
+                data["levels"][level]["lava"][platform][1].append(game_info["levels"][level]["lava"][platform][1][i])
 
         data["levels"][level]["player"] = []
         data["levels"][level]["og_player"] = []
@@ -557,24 +589,27 @@ def convert_to_json(game_info):
         # MULTI PARAMETER CONVERTER
         for platform in game_info["levels"][level]["moving"]:
             data["levels"][level]["moving"][platform] = [[], []]
+            data["levels"][level]["moving"][platform].insert(0, game_info["levels"][level]["moving"][platform][0])
             for i in range(4):
-                data["levels"][level]["moving"][platform][0].append(game_info["levels"][level]["moving"][platform][0][i])
-            for i in range(5):
                 data["levels"][level]["moving"][platform][1].append(game_info["levels"][level]["moving"][platform][1][i])
+            for i in range(5):
+                data["levels"][level]["moving"][platform][2].append(game_info["levels"][level]["moving"][platform][2][i])
                 
         for platform in game_info["levels"][level]["moving_lava"]:
-            data["levels"][level]["moving"][platform] = [[], []]
+            data["levels"][level]["moving_lava"][platform] = [[], []]
+            data["levels"][level]["moving_lava"][platform].insert(0, game_info["levels"][level]["moving_lava"][platform][0])
             for i in range(4):
-                data["levels"][level]["moving_lava"][platform][0].append(game_info["levels"][level]["moving_lava"][platform][0][i])
-            for i in range(5):
                 data["levels"][level]["moving_lava"][platform][1].append(game_info["levels"][level]["moving_lava"][platform][1][i])
+            for i in range(5):
+                data["levels"][level]["moving_lava"][platform][2].append(game_info["levels"][level]["moving_lava"][platform][2][i])
                 
         for platform in game_info["levels"][level]["og"]:
             data["levels"][level]["og"][platform] = [[], []]
+            data["levels"][level]["og"][platform].insert(0, game_info["levels"][level]["og"][platform][0])
             for i in range(4):
-                data["levels"][level]["og"][platform][0].append(game_info["levels"][level]["og"][platform][0][i])
-            for i in range(5):
                 data["levels"][level]["og"][platform][1].append(game_info["levels"][level]["og"][platform][1][i])
+            for i in range(5):
+                data["levels"][level]["og"][platform][2].append(game_info["levels"][level]["og"][platform][2][i])
                 
         for enemy in game_info["levels"][level]["enemies"]:
             data["levels"][level]["enemies"][enemy] = [[], []]
@@ -596,32 +631,36 @@ def convert_to_json(game_info):
 
         for powerup in game_info["levels"][level]["powerups"]:
             data["levels"][level]["powerups"][powerup] = [[]]
+            data["levels"][level]["powerups"][powerup].insert(0, game_info["levels"][level]["powerups"][powerup][0])
             for i in range(4):
-                data["levels"][level]["powerups"][powerup][0].append(game_info["levels"][level]["powerups"][powerup][0][i])
-            data["levels"][level]["powerups"][powerup].append(game_info["levels"][level]["powerups"][powerup][1])
+                data["levels"][level]["powerups"][powerup][1].append(game_info["levels"][level]["powerups"][powerup][1][i])
+            data["levels"][level]["powerups"][powerup].append(game_info["levels"][level]["powerups"][powerup][2])
 
         for scroller in game_info["levels"][level]["scroller_platforms"]:
             data["levels"][level]["scroller_platforms"][scroller] = [[], []]
+            data["levels"][level]["scroller_platforms"][scroller].insert(0, game_info["levels"][level]["scroller_platforms"][scroller][0])
             for i in range(4):
-                data["levels"][level]["scroller_platforms"][scroller][0].append(game_info["levels"][level]["scroller_platforms"][scroller][0][i])
-            for i in range(6):
                 data["levels"][level]["scroller_platforms"][scroller][1].append(game_info["levels"][level]["scroller_platforms"][scroller][1][i])
+            for i in range(6):
+                data["levels"][level]["scroller_platforms"][scroller][2].append(game_info["levels"][level]["scroller_platforms"][scroller][2][i])
             data["levels"][level]["scroller_platforms"][scroller].append(game_info["levels"][level]["scroller_platforms"][scroller][2])
 
         for scroller in game_info["levels"][level]["lava_scroller_platforms"]:
             data["levels"][level]["lava_scroller_platforms"][scroller] = [[], []]
+            data["levels"][level]["lava_scroller_platforms"][scroller].insert(0, game_info["levels"][level]["lava_scroller_platforms"][scroller][0])
             for i in range(4):
-                data["levels"][level]["lava_scroller_platforms"][scroller][0].append(game_info["levels"][level]["lava_scroller_platforms"][scroller][0][i])
-            for i in range(6):
                 data["levels"][level]["lava_scroller_platforms"][scroller][1].append(game_info["levels"][level]["lava_scroller_platforms"][scroller][1][i])
+            for i in range(6):
+                data["levels"][level]["lava_scroller_platforms"][scroller][2].append(game_info["levels"][level]["lava_scroller_platforms"][scroller][2][i])
             data["levels"][level]["lava_scroller_platforms"][scroller].append(game_info["levels"][level]["lava_scroller_platforms"][scroller][2])
 
         for scroller in game_info["levels"][level]["og_scroller_platforms"]:
             data["levels"][level]["og_scroller_platforms"][scroller] = [[], []]
+            data["levels"][level]["og_scroller_platforms"][scroller].insert(0, game_info["levels"][level]["og_scroller_platforms"][scroller][0])
             for i in range(4):
-                data["levels"][level]["og_scroller_platforms"][scroller][0].append(game_info["levels"][level]["og_scroller_platforms"][scroller][0][i])
-            for i in range(6):
                 data["levels"][level]["og_scroller_platforms"][scroller][1].append(game_info["levels"][level]["og_scroller_platforms"][scroller][1][i])
+            for i in range(6):
+                data["levels"][level]["og_scroller_platforms"][scroller][2].append(game_info["levels"][level]["og_scroller_platforms"][scroller][2][i])
             data["levels"][level]["og_scroller_platforms"][scroller].append(game_info["levels"][level]["og_scroller_platforms"][scroller][2])
 
     return data
@@ -1560,28 +1599,28 @@ while running:
 
          # gotta modify their coords after
         for platform in platforms:
-            pygame.draw.rect(screen, colours["orange_brown"], platforms[platform])
+            pygame.draw.rect(screen, colours["orange_brown"], platforms[platform][1])
         for lava in lava_platforms:
-            pygame.draw.rect(screen, colours["lava"], lava_platforms[lava])
+            pygame.draw.rect(screen, colours["lava"], lava_platforms[lava][1])
         for platform in bouncy_platforms:
-            pygame.draw.rect(screen, colours["golden_yellow"], bouncy_platforms[platform])
+            pygame.draw.rect(screen, colours["golden_yellow"], bouncy_platforms[platform][1])
         for platform in moving_platforms:
-            pygame.draw.rect(screen, colours["orange_brown"], moving_platforms[platform][0])
+            pygame.draw.rect(screen, colours["orange_brown"], moving_platforms[platform][1])
 
-            if moving_platforms[platform][1][4] == "horizontal":
-                moving_platforms[platform][0], moving_platforms[platform][1][3] = hz_moving_platforms(moving_platforms[platform][0], moving_platforms[platform][1][0], moving_platforms[platform][1][1], moving_platforms[platform][1][2], moving_platforms[platform][1][3])
-            if moving_platforms[platform][1][4] == "vertical":
-                moving_platforms[platform][0], moving_platforms[platform][1][3] = vt_moving_platforms(moving_platforms[platform][0], moving_platforms[platform][1][0], moving_platforms[platform][1][1], moving_platforms[platform][1][2], moving_platforms[platform][1][3])
+            if moving_platforms[platform][2][4] == "horizontal":
+                moving_platforms[platform][1], moving_platforms[platform][2][3] = hz_moving_platforms(moving_platforms[platform][1], moving_platforms[platform][2][0], moving_platforms[platform][2][1], moving_platforms[platform][2][2], moving_platforms[platform][2][3])
+            if moving_platforms[platform][2][4] == "vertical":
+                moving_platforms[platform][1], moving_platforms[platform][2][3] = vt_moving_platforms(moving_platforms[platform][1], moving_platforms[platform][2][0], moving_platforms[platform][2][1], moving_platforms[platform][2][2], moving_platforms[platform][2][3])
 
 
         for platform in moving_lava_platforms:
-            pygame.draw.rect(screen, colours["lava"], moving_lava_platforms[platform][0])
+            pygame.draw.rect(screen, colours["lava"], moving_lava_platforms[platform][1])
             
-            if moving_lava_platforms[platform][1][4] == "horizontal":
-                moving_lava_platforms[platform][0], moving_lava_platforms[platform][1][3] = hz_moving_platforms(moving_lava_platforms[platform][0], moving_lava_platforms[platform][1][0], moving_lava_platforms[platform][1][1], moving_lava_platforms[platform][1][2], moving_lava_platforms[platform][1][3])
+            if moving_lava_platforms[platform][2][4] == "horizontal":
+                moving_lava_platforms[platform][1], moving_lava_platforms[platform][2][3] = hz_moving_platforms(moving_lava_platforms[platform][1], moving_lava_platforms[platform][2][0], moving_lava_platforms[platform][2][1], moving_lava_platforms[platform][2][2], moving_lava_platforms[platform][2][3])
             
-            if moving_lava_platforms[platform][1][4] == "vertical":
-                moving_lava_platforms[platform][0], moving_lava_platforms[platform][1][3] = vt_moving_platforms(moving_lava_platforms[platform][0], moving_lava_platforms[platform][1][0], moving_lava_platforms[platform][1][1], moving_lava_platforms[platform][1][2], moving_lava_platforms[platform][1][3])
+            if moving_lava_platforms[platform][2][4] == "vertical":
+                moving_lava_platforms[platform][1], moving_lava_platforms[platform][2][3] = vt_moving_platforms(moving_lava_platforms[platform][1], moving_lava_platforms[platform][2][0], moving_lava_platforms[platform][2][1], moving_lava_platforms[platform][2][2], moving_lava_platforms[platform][2][3])
 
 
 
@@ -1592,10 +1631,10 @@ while running:
         pygame.draw.circle(screen, colours["golden_yellow"], coin_graphic, 7.2)
 
         for powerup in powerups:
-            if powerups[powerup][1] == "speedboost":
-                pygame.draw.rect(screen, colours["orange"], powerups[powerup][0])
-            elif powerups[powerup][1] == "jumpboost":
-                pygame.draw.rect(screen, colours["lime_green"], powerups[powerup][0])
+            if powerups[powerup][2] == "speedboost":
+                pygame.draw.rect(screen, colours["orange"], powerups[powerup][1])
+            elif powerups[powerup][2] == "jumpboost":
+                pygame.draw.rect(screen, colours["lime_green"], powerups[powerup][1])
 
 
         if show_platformspanel:
@@ -1869,21 +1908,22 @@ while running:
                 if event.ui_element == sc_create_button: 
                     creator_error, object_name, object_x, object_y, object_length, object_height = check_sc_error(creator_error)
                     if not creator_error:
+                        id = str(uuid.uuid4())
                         if creating_object == "stationary_platform_button":
-                            new_game_info["levels"]["1"]["normal"][object_name] = pygame.Rect(object_x, object_y, object_length, object_height)
-                            preview_dict["levels"]["1"]["normal"][object_name] = pygame.Rect(object_x * PREVIEW_SCALE + 420, object_y * PREVIEW_SCALE + 100, object_length * PREVIEW_SCALE, object_height * PREVIEW_SCALE)
+                            new_game_info["levels"]["1"]["normal"][object_name] = [id, pygame.Rect(object_x, object_y, object_length, object_height)]
+                            preview_dict["levels"]["1"]["normal"][object_name] = [id, pygame.Rect(object_x * PREVIEW_SCALE + 420, object_y * PREVIEW_SCALE + 100, object_length * PREVIEW_SCALE, object_height * PREVIEW_SCALE)]
                         if creating_object == "bouncy_platform_button":
-                            new_game_info["levels"]["1"]["bouncy"][object_name] = pygame.Rect(object_x, object_y, object_length, object_height)
-                            preview_dict["levels"]["1"]["bouncy"][object_name] = pygame.Rect(object_x * PREVIEW_SCALE + 420, object_y * PREVIEW_SCALE + 100, object_length * PREVIEW_SCALE, object_height * PREVIEW_SCALE)
+                            new_game_info["levels"]["1"]["bouncy"][object_name] = [id, pygame.Rect(object_x, object_y, object_length, object_height)]
+                            preview_dict["levels"]["1"]["bouncy"][object_name] = [id, pygame.Rect(object_x * PREVIEW_SCALE + 420, object_y * PREVIEW_SCALE + 100, object_length * PREVIEW_SCALE, object_height * PREVIEW_SCALE)]
                         if creating_object == "stationary_lava_button":
-                            new_game_info["levels"]["1"]["lava"][object_name] = pygame.Rect(object_x, object_y, object_length, object_height)
-                            preview_dict["levels"]["1"]["lava"][object_name] = pygame.Rect(object_x * PREVIEW_SCALE + 420, object_y * PREVIEW_SCALE + 100, object_length * PREVIEW_SCALE, object_height * PREVIEW_SCALE)
+                            new_game_info["levels"]["1"]["lava"][object_name] = [id, pygame.Rect(object_x, object_y, object_length, object_height)]
+                            preview_dict["levels"]["1"]["lava"][object_name] = [id, pygame.Rect(object_x * PREVIEW_SCALE + 420, object_y * PREVIEW_SCALE + 100, object_length * PREVIEW_SCALE, object_height * PREVIEW_SCALE)]
                         if creating_object == "jumpboost_button":
-                            new_game_info["levels"]["1"]["powerups"][object_name] = [pygame.Rect(object_x, object_y, object_length, object_height), "jumpboost"]
-                            preview_dict["levels"]["1"]["powerups"][object_name] = [pygame.Rect(object_x * PREVIEW_SCALE + 420, object_y * PREVIEW_SCALE + 100, object_length * PREVIEW_SCALE, object_height * PREVIEW_SCALE), "jumpboost"]
+                            new_game_info["levels"]["1"]["powerups"][object_name] = [id, pygame.Rect(object_x, object_y, object_length, object_height), "jumpboost"]
+                            preview_dict["levels"]["1"]["powerups"][object_name] = [id, pygame.Rect(object_x * PREVIEW_SCALE + 420, object_y * PREVIEW_SCALE + 100, object_length * PREVIEW_SCALE, object_height * PREVIEW_SCALE), "jumpboost"]
                         if creating_object == "speedboost_button":
-                            new_game_info["levels"]["1"]["powerups"][object_name] = [pygame.Rect(object_x, object_y, object_length, object_height), "speedboost"]
-                            preview_dict["levels"]["1"]["powerups"][object_name] = [pygame.Rect(object_x * PREVIEW_SCALE + 420, object_y * PREVIEW_SCALE + 100, object_length * PREVIEW_SCALE, object_height * PREVIEW_SCALE), "speedboost"]
+                            new_game_info["levels"]["1"]["powerups"][object_name] = [id, pygame.Rect(object_x, object_y, object_length, object_height), "speedboost"]
+                            preview_dict["levels"]["1"]["powerups"][object_name] = [id, pygame.Rect(object_x * PREVIEW_SCALE + 420, object_y * PREVIEW_SCALE + 100, object_length * PREVIEW_SCALE, object_height * PREVIEW_SCALE), "speedboost"]
                         show_scpanel = hide_sc_panel()
 
 
@@ -2189,16 +2229,16 @@ while running:
             jump_strength = 8.64
 
         for platform in platforms:
-            player, velocities["player"], landed = check_vertical_landing(player, platforms[platform], velocities["player"])
+            player, velocities["player"], landed = check_vertical_landing(player, platforms[platform][1], velocities["player"])
             if landed:
                 grounded["player"] = True
             for enemy in enemies:
-                enemies[enemy][0], velocities[enemy], landed = check_vertical_landing(enemies[enemy][0], platforms[platform], velocities[enemy])
+                enemies[enemy][0], velocities[enemy], landed = check_vertical_landing(enemies[enemy][0], platforms[platform][1], velocities[enemy])
                 if landed:
                     grounded[enemy] = True
 
         for platform in moving_platforms:
-            player, velocities["player"], landed = check_vertical_landing(player, moving_platforms[platform][0], velocities["player"])
+            player, velocities["player"], landed = check_vertical_landing(player, moving_platforms[platform][1], velocities["player"])
             if landed:
                 grounded["player"] = True
             for enemy in enemies:
@@ -2217,11 +2257,11 @@ while running:
 
 
         for platform in bouncy_platforms:
-            if player.colliderect(bouncy_platforms[platform]):
+            if player.colliderect(bouncy_platforms[platform][1]):
                 velocities["player"] = 12.24
                 grounded["player"] = False
             for enemy in enemies:
-                if enemies[enemy][0].colliderect(bouncy_platforms[platform]):
+                if enemies[enemy][0].colliderect(bouncy_platforms[platform][1]):
                     velocities[enemy] = 12.24
                     grounded[enemy] = False
 
@@ -2229,7 +2269,7 @@ while running:
         for lava in lava_platforms:
             for enemy in enemies:
                 if enemies[enemy][0].colliderect(lava_platforms[lava]):
-                    enemies[enemy][0], velocities[enemy], landed = check_vertical_landing(enemies[enemy][0], lava_platforms[lava], velocities[enemy])
+                    enemies[enemy][0], velocities[enemy], landed = check_vertical_landing(enemies[enemy][0], lava_platforms[lava][1], velocities[enemy])
                     if landed:
                         grounded[enemy] = True
 
@@ -2245,23 +2285,23 @@ while running:
 
 
         for powerup in powerups:
-            if player.colliderect(powerups[powerup][0]):
-                if powerups[powerup][1] == "speedboost":
+            if player.colliderect(powerups[powerup][1]):
+                if powerups[powerup][2] == "speedboost":
                     active_speed_boost = 300
-                elif powerups[powerup][1] == "jumpboost":
+                elif powerups[powerup][2] == "jumpboost":
                     active_jump_boost = 300
 
 
         for enemy in enemies:
             if player.x in range(int(enemies[enemy][1][0]), int(enemies[enemy][1][1])) and player.y in range(int(enemies[enemy][1][2]), int(enemies[enemy][1][3])):
                 if enemies[enemy][3] == "normal":
-                    enemies[enemy][0] = enemy_find_player(enemies[enemy][0], player, platforms, moving_platforms, lava_platforms, moving_lava_platforms, 2.16)
+                    enemies[enemy][0] = enemy_find_player(enemies[enemy][0], player, platforms[1], moving_platforms, lava_platforms, moving_lava_platforms, 2.16)
                 elif enemies[enemy][3] == "jumping":
-                    enemies[enemy][0] = enemy_find_player(enemies[enemy][0], player, platforms, moving_platforms, lava_platforms, moving_lava_platforms, 2.016)
+                    enemies[enemy][0] = enemy_find_player(enemies[enemy][0], player, platforms[1], moving_platforms, lava_platforms, moving_lava_platforms, 2.016)
                 elif enemies[enemy][3] == "bosst1":
-                    enemies[enemy][0] = enemy_find_player(enemies[enemy][0], player, platforms, moving_platforms, lava_platforms, moving_lava_platforms, 3.6)
+                    enemies[enemy][0] = enemy_find_player(enemies[enemy][0], player, platforms[1], moving_platforms, lava_platforms, moving_lava_platforms, 3.6)
                 elif enemies[enemy][3] == "ambush":
-                    enemies[enemy][0], enemies[enemy][4] = enemy_ambush_player(enemies[enemy][0], player, platforms, moving_platforms, lava_platforms, moving_lava_platforms, enemies[enemy][4])
+                    enemies[enemy][0], enemies[enemy][4] = enemy_ambush_player(enemies[enemy][0], player, platforms[1], moving_platforms, lava_platforms, moving_lava_platforms, enemies[enemy][4])
                     if enemies[enemy][4] == 0:
                         if enemies[enemy][2] == "left":
                             if enemies[enemy][0].left <= enemies[enemy][1][0]:
@@ -2346,26 +2386,26 @@ while running:
         if keys[pygame.K_a] or keys[pygame.K_LEFT]:
             player.x -= move_speed
             for platform in platforms:
-                player = check_horizontal_landing(player, platforms[platform], "left")
+                player = check_horizontal_landing(player, platforms[platform][1], "left")
             for platform in moving_platforms:
-                player = check_horizontal_landing(player, moving_platforms[platform][0], "left")
+                player = check_horizontal_landing(player, moving_platforms[platform][1], "left")
             for platform in scroller_platforms:
-                player = check_horizontal_landing(player, scroller_platforms[platform][0], "left")
+                player = check_horizontal_landing(player, scroller_platforms[platform][1], "left")
         if keys[pygame.K_d] or keys[pygame.K_RIGHT]:
             player.x += move_speed
             for platform in platforms:
-                player = check_horizontal_landing(player, platforms[platform], "right")
+                player = check_horizontal_landing(player, platforms[platform][1], "right")
             for platform in moving_platforms:
-                player = check_horizontal_landing(player, moving_platforms[platform][0], "right")
+                player = check_horizontal_landing(player, moving_platforms[platform][1], "right")
             for platform in scroller_platforms:
-                player = check_horizontal_landing(player, scroller_platforms[platform][0], "right")
+                player = check_horizontal_landing(player, scroller_platforms[platform][1], "right")
 
         if player.colliderect(coin_hitbox):
             active_screen = change_screen("play", "win", active_screen)
             end_time = time.time()
             elapsed_time += end_time - start_time
         for lava in lava_platforms:
-            if player.colliderect(lava_platforms[lava]):
+            if player.colliderect(lava_platforms[lava][1]):
                 active_screen = change_screen("play", "death", active_screen)
         for lava in moving_lava_platforms:
             if player.colliderect(moving_lava_platforms[lava][0]):
@@ -2374,43 +2414,43 @@ while running:
 
         # Different for every level
         for platform in platforms:
-            pygame.draw.rect(screen, colours["orange_brown"], platforms[platform])
+            pygame.draw.rect(screen, colours["orange_brown"], platforms[platform][1])
         for lava in lava_platforms:
-            pygame.draw.rect(screen, colours["lava"], lava_platforms[lava])
+            pygame.draw.rect(screen, colours["lava"], lava_platforms[lava][1])
         for platform in bouncy_platforms:
-            pygame.draw.rect(screen, colours["golden_yellow"], bouncy_platforms[platform])
+            pygame.draw.rect(screen, colours["golden_yellow"], bouncy_platforms[platform][1])
         for platform in moving_platforms:
-            pygame.draw.rect(screen, colours["orange_brown"], moving_platforms[platform][0])
-            if moving_platforms[platform][1][4] == "horizontal":
-                moving_platforms[platform][0], moving_platforms[platform][1][3] = hz_moving_platforms(moving_platforms[platform][0], moving_platforms[platform][1][0], moving_platforms[platform][1][1], moving_platforms[platform][1][2], moving_platforms[platform][1][3])
-                preview_dict["levels"]["1"]["moving"][platform][0], preview_dict["levels"]["1"]["moving"][platform][1][3] = hz_moving_platforms(preview_dict["levels"]["1"]["moving"][platform][0], preview_dict["levels"]["1"]["moving"][platform][1][0], preview_dict["levels"]["1"]["moving"][platform][1][1], preview_dict["levels"]["1"]["moving"][platform][1][2], preview_dict["levels"]["1"]["moving"][platform][1][3])
-            if moving_platforms[platform][1][4] == "vertical":
-                moving_platforms[platform][0], moving_platforms[platform][1][3] = vt_moving_platforms(moving_platforms[platform][0], moving_platforms[platform][1][0], moving_platforms[platform][1][1], moving_platforms[platform][1][2], moving_platforms[platform][1][3])
+            pygame.draw.rect(screen, colours["orange_brown"], moving_platforms[platform][1])
+            if moving_platforms[platform][2][4] == "horizontal":
+                moving_platforms[platform][1], moving_platforms[platform][2][3] = hz_moving_platforms(moving_platforms[platform][1], moving_platforms[platform][2][0], moving_platforms[platform][2][1], moving_platforms[platform][2][2], moving_platforms[platform][2][3])
+                preview_dict["levels"]["1"]["moving"][platform][1], preview_dict["levels"]["1"]["moving"][platform][2][3] = hz_moving_platforms(preview_dict["levels"]["1"]["moving"][platform][1], preview_dict["levels"]["1"]["moving"][platform][2][0], preview_dict["levels"]["1"]["moving"][platform][2][1], preview_dict["levels"]["1"]["moving"][platform][2][2], preview_dict["levels"]["1"]["moving"][platform][2][3])
+            if moving_platforms[platform][2][4] == "vertical":
+                moving_platforms[platform][1], moving_platforms[platform][2][3] = vt_moving_platforms(moving_platforms[platform][1], moving_platforms[platform][2][0], moving_platforms[platform][2][1], moving_platforms[platform][2][2], moving_platforms[platform][2][3])
         
         for platform in moving_lava_platforms:
-            pygame.draw.rect(screen, colours["lava"], moving_lava_platforms[platform][0])
+            pygame.draw.rect(screen, colours["lava"], moving_lava_platforms[platform][1])
             
-            if moving_lava_platforms[platform][1][4] == "horizontal":
-                moving_lava_platforms[platform][0], moving_lava_platforms[platform][1][3] = hz_moving_platforms(moving_lava_platforms[platform][0], moving_lava_platforms[platform][1][0], moving_lava_platforms[platform][1][1], moving_lava_platforms[platform][1][2], moving_lava_platforms[platform][1][3])
+            if moving_lava_platforms[platform][2][4] == "horizontal":
+                moving_lava_platforms[platform][1], moving_lava_platforms[platform][2][3] = hz_moving_platforms(moving_lava_platforms[platform][1], moving_lava_platforms[platform][2][0], moving_lava_platforms[platform][2][1], moving_lava_platforms[platform][2][2], moving_lava_platforms[platform][2][3])
             
-            if moving_lava_platforms[platform][1][4] == "vertical":
-                moving_lava_platforms[platform][0], moving_lava_platforms[platform][1][3] = vt_moving_platforms(moving_lava_platforms[platform][0], moving_lava_platforms[platform][1][0], moving_lava_platforms[platform][1][1], moving_lava_platforms[platform][1][2], moving_lava_platforms[platform][1][3])
+            if moving_lava_platforms[platform][2][4] == "vertical":
+                moving_lava_platforms[platform][1], moving_lava_platforms[platform][2][3] = vt_moving_platforms(moving_lava_platforms[platform][1], moving_lava_platforms[platform][2][0], moving_lava_platforms[platform][2][1], moving_lava_platforms[platform][2][2], moving_lava_platforms[platform][2][3])
 
         for platform in scroller_platforms:
-            pygame.draw.rect(screen, colours["orange_brown"], scroller_platforms[platform][0])
+            pygame.draw.rect(screen, colours["orange_brown"], scroller_platforms[platform][1])
 
-            if scroller_platforms[platform][2] == "vertical":
-                scroller_platforms[platform][0], scroller_platforms[platform][1][3]= vt_scrolling_platforms(scroller_platforms[platform][0], scroller_platforms[platform][1][0], scroller_platforms[platform][1][1], scroller_platforms[platform][1][2], scroller_platforms[platform][1][3], scroller_platforms[platform][1][4], scroller_platforms[platform][1][5], og_scroller_platforms[platform][0])
-            elif scroller_platforms[platform][2] == "horizontal":
-                scroller_platforms[platform][0], scroller_platforms[platform][1][3]= hz_scrolling_platforms(scroller_platforms[platform][0], scroller_platforms[platform][1][0], scroller_platforms[platform][1][1], scroller_platforms[platform][1][2], scroller_platforms[platform][1][3], scroller_platforms[platform][1][4], scroller_platforms[platform][1][5], og_scroller_platforms[platform][0])
+            if scroller_platforms[platform][3] == "vertical":
+                scroller_platforms[platform][1], scroller_platforms[platform][2][3]= vt_scrolling_platforms(scroller_platforms[platform][1], scroller_platforms[platform][2][0], scroller_platforms[platform][2][1], scroller_platforms[platform][2][2], scroller_platforms[platform][2][3], scroller_platforms[platform][2][4], scroller_platforms[platform][2][5], og_scroller_platforms[platform][1])
+            elif scroller_platforms[platform][3] == "horizontal":
+                scroller_platforms[platform][1], scroller_platforms[platform][2][3]= hz_scrolling_platforms(scroller_platforms[platform][1], scroller_platforms[platform][2][0], scroller_platforms[platform][2][1], scroller_platforms[platform][2][2], scroller_platforms[platform][2][3], scroller_platforms[platform][2][4], scroller_platforms[platform][2][5], og_scroller_platforms[platform][1])
             
         for platform in lava_scroller_platforms:
             pygame.draw.rect(screen, colours["lava"], lava_scroller_platforms[platform][0])
 
-            if lava_scroller_platforms[platform][2] == "vertical":
-                lava_scroller_platforms[platform][0], lava_scroller_platforms[platform][1][3]= vt_scrolling_platforms(lava_scroller_platforms[platform][0], lava_scroller_platforms[platform][1][0], lava_scroller_platforms[platform][1][1], lava_scroller_platforms[platform][1][2], lava_scroller_platforms[platform][1][3], lava_scroller_platforms[platform][1][4], lava_scroller_platforms[platform][1][5], og_scroller_platforms[platform][0])
-            elif lava_scroller_platforms[platform][2] == "horizontal":
-                lava_scroller_platforms[platform][0], lava_scroller_platforms[platform][1][3]= hz_scrolling_platforms(lava_scroller_platforms[platform][0], lava_scroller_platforms[platform][1][0], lava_scroller_platforms[platform][1][1], lava_scroller_platforms[platform][1][2], lava_scroller_platforms[platform][1][3], lava_scroller_platforms[platform][1][4], lava_scroller_platforms[platform][1][5], og_scroller_platforms[platform][0])
+            if lava_scroller_platforms[platform][3] == "vertical":
+                lava_scroller_platforms[platform][1], lava_scroller_platforms[platform][2][3]= vt_scrolling_platforms(lava_scroller_platforms[platform][1], lava_scroller_platforms[platform][2][0], lava_scroller_platforms[platform][2][1], lava_scroller_platforms[platform][2][2], lava_scroller_platforms[platform][2][3], lava_scroller_platforms[platform][2][4], lava_scroller_platforms[platform][2][5], og_scroller_platforms[platform][1])
+            elif lava_scroller_platforms[platform][3] == "horizontal":
+                lava_scroller_platforms[platform][1], lava_scroller_platforms[platform][2][3]= hz_scrolling_platforms(lava_scroller_platforms[platform][1], lava_scroller_platforms[platform][2][0], lava_scroller_platforms[platform][2][1], lava_scroller_platforms[platform][2][2], lava_scroller_platforms[platform][2][3], lava_scroller_platforms[platform][2][4], lava_scroller_platforms[platform][2][5], og_scroller_platforms[platform][1])
 
         for colour in active_skin:
             if active_skin[colour]:
@@ -2418,10 +2458,10 @@ while running:
         pygame.draw.circle(screen, colours["golden_yellow"], coin_graphic, 7.2)
 
         for powerup in powerups:
-            if powerups[powerup][1] == "speedboost":
-                pygame.draw.rect(screen, colours["orange"], powerups[powerup][0])
-            elif powerups[powerup][1] == "jumpboost":
-                pygame.draw.rect(screen, colours["lime_green"], powerups[powerup][0])
+            if powerups[powerup][2] == "speedboost":
+                pygame.draw.rect(screen, colours["orange"], powerups[powerup][1])
+            elif powerups[powerup][2] == "jumpboost":
+                pygame.draw.rect(screen, colours["lime_green"], powerups[powerup][1])
 
         for enemy in enemies:
             pygame.draw.rect(screen, colours["lava"], enemies[enemy][0])
